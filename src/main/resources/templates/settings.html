@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: layout (~{::body},'settings')}">
+
+<body>
+
+  <h2 th:text="#{settings}">Settings</h2>
+
+  <div class="alert alert-success" th:if="${saved}" th:text="#{settingsSaved}">Settings saved</div>
+
+  <form th:action="@{/settings}" method="post" class="form-horizontal" id="settings-form">
+    <div class="form-group">
+      <label class="col-sm-2 control-label" for="language" th:text="#{language}">Language</label>
+      <div class="col-sm-4">
+        <select class="form-control" id="language" name="language">
+          <option value="en" th:selected="${language == 'en'}">English</option>
+          <option value="cs" th:selected="${language == 'cs'}">Čeština</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group mt-3">
+      <div class="col-sm-offset-2 col-sm-10">
+        <button type="submit" class="btn btn-primary" th:text="#{save}">Save</button>
+      </div>
+    </div>
+  </form>
+
+</body>
+</html>

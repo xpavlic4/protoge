@@ -45,6 +45,6 @@ docker compose up postgres                  # start the database
 
 **Database** — schema is not managed by Hibernate (`ddl-auto=none`) and `spring.sql.init.mode=never`. `src/main/resources/db/postgres/schema.sql` is the full schema for fresh DBs; changes to existing DBs go in `db/postgres/migrations/NNN_*.sql` as idempotent scripts run manually with `psql`. When changing the schema, update both `schema.sql` and add a migration. Flyway is a dependency but is not wired to these files. Physical naming is snake_case.
 
-**UI / i18n** — Thymeleaf templates in `src/main/resources/templates` using `fragments/layout.html`. Messages in `messages/messages*.properties` (default, `en`, `cs`); keep keys in sync across all three. The user's language is stored on `users.language` and applied by `UserLocaleResolver`.
+**UI / i18n** — Thymeleaf templates in `src/main/resources/templates` using `fragments/layout.html`. Messages in `messages/messages*.properties` (default, `en`, `cs`); keep keys in sync across all three. The user's language is stored on `users.language` and applied by `UserLocaleResolver`; users change it on the `/settings` page (`SettingsController`).
 
 **Deployment** — `Dockerfile` (multi-stage Maven build), `docker-compose.yml`, `k8s/`. Actuator health probes are exposed with the DB health check disabled (deployed on AWS Lightsail).

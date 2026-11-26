@@ -78,14 +78,9 @@
           -->
         </ul>
         <ul class="navbar-nav">
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <span th:text="#{language}">Language</span>
-            </a>
-            <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-              <li><a class="dropdown-item" href="?lang=en">English</a></li>
-              <li><a class="dropdown-item" href="?lang=cs">Čeština</a></li>
-            </ul>
+          <li th:replace="~{::menuItem ('/settings','settings','settings','cog',#{settings})}">
+            <span class="fa fa-cog" aria-hidden="true"></span>
+            <span>Settings</span>
           </li>
           <li th:replace="~{::menuItem ('/logout','logout','logout page','sign-out',#{logout})}">
             <span class="fa fa-sign-out" aria-hidden="true"></span>
