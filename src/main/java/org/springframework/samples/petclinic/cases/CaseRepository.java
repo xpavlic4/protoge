@@ -67,6 +67,11 @@ public interface CaseRepository extends JpaRepository<Case, Integer> {
 			+ "(SELECT r FROM CaseRole r WHERE r.aCase = c AND r.user.id = :userId)")
 	Page<Case> findByNameStartingWithAndMember(String name, Long userId, Pageable pageable);
 
+	/** Cases in which the user holds the given role. */
+	@Query("SELECT c FROM Case c WHERE c.name LIKE CONCAT(:name, '%') AND EXISTS "
+			+ "(SELECT r FROM CaseRole r WHERE r.aCase = c AND r.user.id = :userId AND r.role.name = :roleName)")
+	Page<Case> findByNameStartingWithAndMemberRole(String name, Long userId, String roleName, Pageable pageable);
+
 	/**
 	 * Retrieve an {@link Case} from the data store by id.
 	 * <p>

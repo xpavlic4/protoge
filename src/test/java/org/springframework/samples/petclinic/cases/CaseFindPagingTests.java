@@ -37,7 +37,7 @@ class CaseFindPagingTests {
 		Case aCase = new Case();
 
 		for (int page : new int[] { 0, -1, Integer.MIN_VALUE }) {
-			assertThatNoException().isThrownBy(() -> controller.processFindForm(page, aCase,
+			assertThatNoException().isThrownBy(() -> controller.processFindForm(page, null, aCase,
 					new BeanPropertyBindingResult(aCase, "case"), new ExtendedModelMap(), principal));
 		}
 

@@ -1,5 +1,6 @@
 package org.springframework.samples.petclinic.cases;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,5 +17,8 @@ public interface CaseRoleRepository extends JpaRepository<CaseRole, Integer> {
 
 	@Query("SELECT r FROM CaseRole r WHERE r.aCase.id = :caseId AND r.role.name = :roleName")
 	Optional<CaseRole> findByCaseIdAndRoleName(Integer caseId, String roleName);
+
+	@Query("SELECT r FROM CaseRole r WHERE r.user.id = :userId AND r.aCase.id IN :caseIds")
+	List<CaseRole> findByUserIdAndCaseIds(Long userId, Collection<Integer> caseIds);
 
 }

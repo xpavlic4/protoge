@@ -44,6 +44,8 @@ class CaseController {
 
 	private static final String VIEWS_CASE_CREATE_OR_UPDATE_FORM = "cases/createOrUpdateCaseForm";
 
+	private static final List<String> ROLE_FILTERS = List.of(CaseRole.JUDGE, CaseRole.PLAINTIFF, CaseRole.DEFENDANT);
+
 	private final CaseRepository cases;
 
 	private final ExcelExportService excelExportService;
@@ -231,8 +233,9 @@ class CaseController {
 	 */
 
 	@GetMapping("/cases")
-	public String processFindForm(@RequestParam(defaultValue = "1") int page, Case aCase, BindingResult result,
-			Model model, @AuthenticationPrincipal CustomUserPrincipal principal) {
+	public String processFindForm(@RequestParam(defaultValue = "1") int page,
+			@RequestParam(required = false) String role, Case aCase, BindingResult result, Model model,
+			@AuthenticationPrincipal CustomUserPrincipal principal) {
 		// user-controlled: PageRequest.of rejects negative indexes
 		page = Math.max(page, 1);
 		// parameterless GET request returns all of the user's cases
@@ -240,8 +243,20 @@ class CaseController {
 			aCase.setName(""); // empty string signifies broadest possible search
 		}
 
-		Page<Case> casesResult = findPaginatedForCasesLastName(page, aCase.getName(), principal.getUser().getId());
+		// only the three known roles are accepted as a filter
+		String roleFilter = role != null && ROLE_FILTERS.contains(role) ? role : null;
+		Long userId = principal.getUser().getId();
+		Page<Case> casesResult = findPaginatedForCasesLastName(page, aCase.getName(), userId, roleFilter);
 		model.addAttribute("query", aCase.getName());
+		model.addAttribute("roleFilter", roleFilter);
+		model.addAttribute("roleFilters", ROLE_FILTERS);
+		Map<Integer, String> roleByCase = new HashMap<>();
+		if (casesResult.hasContent()) {
+			List<Integer> ids = casesResult.getContent().stream().map(Case::getId).toList();
+			caseRoleRepository.findByUserIdAndCaseIds(userId, ids)
+				.forEach(r -> roleByCase.put(r.getCase().getId(), r.getRole().getName()));
+		}
+		model.addAttribute("roleByCase", roleByCase);
 		return addPaginationModelCases(page, model, casesResult);
 	}
 
@@ -254,10 +269,12 @@ class CaseController {
 		return "cases/casesList";
 	}
 
-	private Page<Case> findPaginatedForCasesLastName(int page, String lastname, Long userId) {
+	private Page<Case> findPaginatedForCasesLastName(int page, String lastname, Long userId, String role) {
 		int pageSize = 5;
 		Pageable pageable = PageRequest.of(page - 1, pageSize);
-		// return cases.findByNameStartingWith(lastname, pageable);
+		if (role != null) {
+			return cases.findByNameStartingWithAndMemberRole(lastname, userId, role, pageable);
+		}
 		return cases.findByNameStartingWithAndMember(lastname, userId, pageable);
 	}
 
