@@ -44,7 +44,7 @@ public class SecurityConfig {
 			.anyRequest()
 			.authenticated())
 			.oauth2Login(oauth2Login -> oauth2Login.loginPage("/login")
-				.defaultSuccessUrl("/")
+				.defaultSuccessUrl("/cases")
 				.failureUrl("/login?error=true")
 				.userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService)))
 			.csrf(c -> c.disable())
