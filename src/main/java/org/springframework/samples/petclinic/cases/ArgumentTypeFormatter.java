@@ -36,11 +36,11 @@ import java.util.Locale;
 @Component
 public class ArgumentTypeFormatter implements Formatter<ArgumentType> {
 
-	private final CaseRepository owners;
+	private final CaseRepository cases;
 
 	@Autowired
-	public ArgumentTypeFormatter(CaseRepository owners) {
-		this.owners = owners;
+	public ArgumentTypeFormatter(CaseRepository cases) {
+		this.cases = cases;
 	}
 
 	@Override
@@ -50,7 +50,7 @@ public class ArgumentTypeFormatter implements Formatter<ArgumentType> {
 
 	@Override
 	public ArgumentType parse(String text, Locale locale) throws ParseException {
-		Collection<ArgumentType> findArgumentTypes = this.owners.findArgumentTypes();
+		Collection<ArgumentType> findArgumentTypes = this.cases.findArgumentTypes();
 		for (ArgumentType type : findArgumentTypes) {
 			if (type.getName().equals(text)) {
 				return type;

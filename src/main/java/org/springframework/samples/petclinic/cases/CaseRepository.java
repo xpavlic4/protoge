@@ -52,8 +52,8 @@ public interface CaseRepository extends JpaRepository<Case, Integer> {
 	List<SourceType> findASourceTypes();
 
 	/**
-	 * Retrieve {@link Case}s from the data store by last name, returning all owners whose
-	 * last name <i>starts</i> with the given name.
+	 * Retrieve {@link Case}s from the data store by name, returning all cases whose name
+	 * <i>starts</i> with the given name.
 	 * @param name Value to search for
 	 * @return a Collection of matching {@link Case}s (or an empty Collection if none
 	 * found)

@@ -28,11 +28,11 @@ import java.util.Locale;
 @Component
 public class SourceTypeFormatter implements Formatter<SourceType> {
 
-	private final CaseRepository owners;
+	private final CaseRepository cases;
 
 	@Autowired
-	public SourceTypeFormatter(CaseRepository owners) {
-		this.owners = owners;
+	public SourceTypeFormatter(CaseRepository cases) {
+		this.cases = cases;
 	}
 
 	@Override
@@ -42,7 +42,7 @@ public class SourceTypeFormatter implements Formatter<SourceType> {
 
 	@Override
 	public SourceType parse(String text, Locale locale) throws ParseException {
-		Collection<SourceType> sourceTypes = this.owners.findASourceTypes();
+		Collection<SourceType> sourceTypes = this.cases.findASourceTypes();
 		for (SourceType type : sourceTypes) {
 			if (type.getName().equals(text)) {
 				return type;

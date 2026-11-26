@@ -76,7 +76,7 @@ class CaseController {
 	}
 
 	@ModelAttribute("case")
-	public Case findOwner(@PathVariable(name = "caseId", required = false) Integer caseId,
+	public Case loadCase(@PathVariable(name = "caseId", required = false) Integer caseId,
 			@AuthenticationPrincipal CustomUserPrincipal principal) {
 		if (caseId == null) {
 			Case aCase = new Case();
@@ -176,13 +176,13 @@ class CaseController {
 
 	@PreAuthorize("@caseSecurity.checkCaseOwner(#caseId, authentication)")
 	@GetMapping("/cases/{caseId}/edit")
-	public String initUpdateOwnerForm(@PathVariable("caseId") int caseId) {
+	public String initUpdateCaseForm(@PathVariable("caseId") int caseId) {
 		return VIEWS_CASE_CREATE_OR_UPDATE_FORM;
 	}
 
 	@PreAuthorize("@caseSecurity.checkCaseOwner(#caseId, authentication)")
 	@PostMapping("/cases/{caseId}/edit")
-	public String processUpdateOwnerForm(@Valid Case aCase, BindingResult result, @PathVariable("caseId") int caseId,
+	public String processUpdateCaseForm(@Valid Case aCase, BindingResult result, @PathVariable("caseId") int caseId,
 			RedirectAttributes redirectAttributes, @AuthenticationPrincipal CustomUserPrincipal principal) {
 		if (!result.hasErrors()) {
 			rejectInvalidParties(aCase, aCase.getUser(), result);
@@ -194,7 +194,7 @@ class CaseController {
 
 		if (aCase.getId() != caseId) {
 			result.rejectValue("id", "mismatch", "The case ID in the form does not match the URL.");
-			redirectAttributes.addFlashAttribute("error", "Owner ID mismatch. Please try again.");
+			redirectAttributes.addFlashAttribute("error", "Case ID mismatch. Please try again.");
 			return "redirect:/cases/{caseId}/edit";
 		}
 
@@ -208,8 +208,8 @@ class CaseController {
 	}
 
 	/**
-	 * Custom handler for displaying an owner.
-	 * @param caseId the ID of the owner to display
+	 * Displays a case.
+	 * @param caseId the ID of the case to display
 	 * @return a ModelMap with the model attributes for the view
 	 */
 	// Dynamically passes the ID and Google Principal email to your custom bean
@@ -247,7 +247,7 @@ class CaseController {
 		// only the three known roles are accepted as a filter
 		String roleFilter = role != null && ROLE_FILTERS.contains(role) ? role : null;
 		Long userId = principal.getUser().getId();
-		Page<Case> casesResult = findPaginatedForCasesLastName(page, aCase.getName(), userId, roleFilter);
+		Page<Case> casesResult = findPaginatedCases(page, aCase.getName(), userId, roleFilter);
 		model.addAttribute("query", aCase.getName());
 		model.addAttribute("roleFilter", roleFilter);
 		model.addAttribute("pagerParams", pagerParams(aCase.getName(), roleFilter));
@@ -263,11 +263,11 @@ class CaseController {
 	}
 
 	private String addPaginationModelCases(int page, Model model, Page<Case> paginated) {
-		List<Case> listOwners = paginated.getContent();
+		List<Case> listCases = paginated.getContent();
 		model.addAttribute("currentPage", page);
 		model.addAttribute("totalPages", paginated.getTotalPages());
 		model.addAttribute("totalItems", paginated.getTotalElements());
-		model.addAttribute("listCases", listOwners);
+		model.addAttribute("listCases", listCases);
 		return "cases/casesList";
 	}
 
@@ -291,13 +291,13 @@ class CaseController {
 		return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
 	}
 
-	private Page<Case> findPaginatedForCasesLastName(int page, String lastname, Long userId, String role) {
+	private Page<Case> findPaginatedCases(int page, String name, Long userId, String role) {
 		int pageSize = 10;
 		Pageable pageable = PageRequest.of(page - 1, pageSize);
 		if (role != null) {
-			return cases.searchByNameAndMemberRole(escapeLike(lastname), userId, role, pageable);
+			return cases.searchByNameAndMemberRole(escapeLike(name), userId, role, pageable);
 		}
-		return cases.searchByNameAndMember(escapeLike(lastname), userId, pageable);
+		return cases.searchByNameAndMember(escapeLike(name), userId, pageable);
 	}
 
 }
