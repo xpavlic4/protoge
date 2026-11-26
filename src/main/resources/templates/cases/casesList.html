@@ -19,12 +19,19 @@
      th:text="#{casesClearSearch}">Clear search</a>
 </form>
 
-<p th:if="${#lists.isEmpty(listCases) and #strings.isEmpty(query) and roleFilter == null}" id="no-cases">
-  <span th:text="#{casesEmpty}">You have no cases yet.</span>
-  <a th:href="@{/cases/new}" th:text="#{newCase}">New case</a>
-</p>
-<p th:if="${#lists.isEmpty(listCases) and (!#strings.isEmpty(query) or roleFilter != null)}" id="no-matches"
-   th:text="#{casesNoMatch(${query == null ? '' : query})}">No cases match.</p>
+<div th:if="${#lists.isEmpty(listCases) and #strings.isEmpty(query) and roleFilter == null}" id="no-cases"
+     class="text-center py-5">
+  <p class="mb-3" th:text="#{casesEmpty}">You have no cases yet.</p>
+  <a th:href="@{/cases/new}" class="btn btn-primary mt-0" th:text="#{newCase}">New case</a>
+</div>
+<div th:if="${#lists.isEmpty(listCases) and (!#strings.isEmpty(query) or roleFilter != null)}" id="no-matches"
+     class="text-center py-5" th:with="hasQuery=${!#strings.isEmpty(query)}, hasRole=${roleFilter != null}">
+  <p class="mb-3"
+     th:with="roleLabel=${hasRole ? #messages.msg('role.' + roleFilter) : ''}"
+     th:text="${hasQuery and hasRole} ? #{casesNoMatchBoth(${query}, ${roleLabel})}
+              : (${hasQuery} ? #{casesNoMatch(${query})} : #{casesNoMatchRole(${roleLabel})})">No cases match.</p>
+  <a th:href="@{/cases}" class="btn btn-outline-secondary" th:text="#{casesClearSearch}">Clear search</a>
+</div>
 
 <table id="cases" class="table table-striped" th:unless="${#lists.isEmpty(listCases)}">
   <thead>
