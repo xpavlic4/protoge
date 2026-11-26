@@ -54,9 +54,9 @@
             <span class="fa fa-search" aria-hidden="true"></span>
             <span>New case</span>
           </li>
-          <li th:replace="~{::menuItem ('/cases/find','cases','find cases','search',#{search})}">
+          <li th:replace="~{::menuItem ('/cases','cases','my cases','search',#{cases})}">
             <span class="fa fa-search" aria-hidden="true"></span>
-            <span th:text="#{searchCases}">Search cases</span>
+            <span th:text="#{cases}">Cases</span>
           </li>
           <th:block th:if="${#authentication.principal.user.admin}">
             <li th:replace="~{::menuItem ('/users','users','users','users',#{users})}">

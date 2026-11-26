@@ -165,9 +165,10 @@ class CaseController {
 		return "reports/tree";
 	}
 
+	/** The search form was merged into the case list. */
 	@GetMapping("/cases/find")
 	public String initFindForm() {
-		return "cases/findCases";
+		return "redirect:/cases";
 	}
 
 	@PreAuthorize("@caseSecurity.checkCaseOwner(#caseId, authentication)")
@@ -234,26 +235,13 @@ class CaseController {
 			Model model, @AuthenticationPrincipal CustomUserPrincipal principal) {
 		// user-controlled: PageRequest.of rejects negative indexes
 		page = Math.max(page, 1);
-		// allow parameterless GET request for /owners to return all records
+		// parameterless GET request returns all of the user's cases
 		if (aCase.getName() == null) {
 			aCase.setName(""); // empty string signifies broadest possible search
 		}
 
-		// find owners by last name
 		Page<Case> casesResult = findPaginatedForCasesLastName(page, aCase.getName(), principal.getUser().getId());
-		if (casesResult.isEmpty()) {
-			// no owners found
-			result.rejectValue("name", "notFound", "not found");
-			return "cases/findCases";
-		}
-
-		if (casesResult.getTotalElements() == 1) {
-			// 1 case found
-			aCase = casesResult.iterator().next();
-			return "redirect:/cases/" + aCase.getId();
-		}
-
-		// multiple owners found
+		model.addAttribute("query", aCase.getName());
 		return addPaginationModelCases(page, model, casesResult);
 	}
 
