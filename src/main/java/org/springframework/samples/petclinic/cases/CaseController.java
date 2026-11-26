@@ -35,6 +35,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import jakarta.validation.Valid;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -249,6 +250,7 @@ class CaseController {
 		Page<Case> casesResult = findPaginatedForCasesLastName(page, aCase.getName(), userId, roleFilter);
 		model.addAttribute("query", aCase.getName());
 		model.addAttribute("roleFilter", roleFilter);
+		model.addAttribute("pagerParams", pagerParams(aCase.getName(), roleFilter));
 		model.addAttribute("roleFilters", ROLE_FILTERS);
 		Map<Integer, String> roleByCase = new HashMap<>();
 		if (casesResult.hasContent()) {
@@ -269,6 +271,19 @@ class CaseController {
 		return "cases/casesList";
 	}
 
+	/** Encoded "&name=…&role=…" suffix for pager links; empty values are left out. */
+	static String pagerParams(String name, String role) {
+		UriComponentsBuilder params = UriComponentsBuilder.newInstance();
+		if (name != null && !name.isEmpty()) {
+			params.queryParam("name", name);
+		}
+		if (role != null) {
+			params.queryParam("role", role);
+		}
+		String query = params.build().encode().getQuery();
+		return query == null ? "" : "&" + query;
+	}
+
 	/**
 	 * Makes LIKE wildcards in user input literal (see the ESCAPE clause in the queries).
 	 */
@@ -277,7 +292,7 @@ class CaseController {
 	}
 
 	private Page<Case> findPaginatedForCasesLastName(int page, String lastname, Long userId, String role) {
-		int pageSize = 5;
+		int pageSize = 10;
 		Pageable pageable = PageRequest.of(page - 1, pageSize);
 		if (role != null) {
 			return cases.searchByNameAndMemberRole(escapeLike(lastname), userId, role, pageable);

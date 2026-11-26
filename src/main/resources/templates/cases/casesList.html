@@ -33,6 +33,8 @@
   <a th:href="@{/cases}" class="btn btn-outline-secondary" th:text="#{casesClearSearch}">Clear search</a>
 </div>
 
+<div th:replace="~{::pager}"></div>
+
 <table id="cases" class="table table-striped" th:unless="${#lists.isEmpty(listCases)}">
   <thead>
   <tr>
@@ -53,34 +55,23 @@
   </tr>
   </tbody>
 </table>
-<div th:if="${totalPages > 1}">
-  <span th:text="#{pagesLabel}">Pages:</span>
-  <span>[</span>
-  <span th:each="i: ${#numbers.sequence(1, totalPages)}">
-      <a th:if="${currentPage != i}" th:href="@{/cases(page=${i},name=${query},role=${roleFilter})}">[[${i}]]</a>
-      <span th:unless="${currentPage != i}">[[${i}]]</span>
-    </span>
-  <span>]&nbsp;</span>
-  <span>
-      <a th:if="${currentPage > 1}" th:href="@{/cases(page=1,name=${query},role=${roleFilter})}" th:title="#{first}"
-         class="fa fa-fast-backward"></a>
-      <span th:unless="${currentPage > 1}" th:title="#{first}" class="fa fa-fast-backward"></span>
-    </span>
-  <span>
-      <a th:if="${currentPage > 1}" th:href="@{/cases(page=${currentPage - 1},name=${query},role=${roleFilter})}" th:title="#{previous}"
-         class="fa fa-step-backward"></a>
-      <span th:unless="${currentPage > 1}" th:title="#{previous}" class="fa fa-step-backward"></span>
-    </span>
-  <span>
-      <a th:if="${currentPage < totalPages}" th:href="@{/cases(page=${currentPage + 1},name=${query},role=${roleFilter})}" th:title="#{next}"
-         class="fa fa-step-forward"></a>
-      <span th:unless="${currentPage < totalPages}" th:title="#{next}" class="fa fa-step-forward"></span>
-    </span>
-  <span>
-      <a th:if="${currentPage < totalPages}" th:href="@{/cases(page=${totalPages},name=${query},role=${roleFilter})}" th:title="#{last}"
-         class="fa fa-fast-forward"></a>
-      <span th:unless="${currentPage < totalPages}" th:title="#{last}" class="fa fa-fast-forward"></span>
-    </span>
+<div th:replace="~{::pager}"></div>
+<div th:remove="all">
+<nav th:fragment="pager" th:if="${totalPages > 1}" th:aria-label="#{pagesLabel}" class="my-3">
+  <ul class="pagination mb-0 align-items-center">
+    <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+      <a class="page-link" th:href="@{'/cases?page=' + ${currentPage > 1 ? currentPage - 1 : 1} + ${pagerParams}}"
+         rel="prev" th:text="'‹ ' + #{previous}">‹ Previous</a>
+    </li>
+    <li class="page-item disabled">
+      <span class="page-link" th:text="#{pageOf(${currentPage}, ${totalPages})}">Page 1 of 3</span>
+    </li>
+    <li class="page-item" th:classappend="${currentPage >= totalPages} ? 'disabled'">
+      <a class="page-link" th:href="@{'/cases?page=' + ${currentPage < totalPages ? currentPage + 1 : totalPages} + ${pagerParams}}"
+         rel="next" th:text="#{next} + ' ›'">Next ›</a>
+    </li>
+  </ul>
+</nav>
 </div>
 </body>
 </html>
