@@ -269,13 +269,20 @@ class CaseController {
 		return "cases/casesList";
 	}
 
+	/**
+	 * Makes LIKE wildcards in user input literal (see the ESCAPE clause in the queries).
+	 */
+	static String escapeLike(String text) {
+		return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+	}
+
 	private Page<Case> findPaginatedForCasesLastName(int page, String lastname, Long userId, String role) {
 		int pageSize = 5;
 		Pageable pageable = PageRequest.of(page - 1, pageSize);
 		if (role != null) {
-			return cases.findByNameStartingWithAndMemberRole(lastname, userId, role, pageable);
+			return cases.searchByNameAndMemberRole(escapeLike(lastname), userId, role, pageable);
 		}
-		return cases.findByNameStartingWithAndMember(lastname, userId, pageable);
+		return cases.searchByNameAndMember(escapeLike(lastname), userId, pageable);
 	}
 
 }

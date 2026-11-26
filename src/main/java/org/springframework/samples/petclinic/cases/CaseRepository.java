@@ -62,15 +62,22 @@ public interface CaseRepository extends JpaRepository<Case, Integer> {
 
 	Page<Case> findByNameStartingWithAndUserId(String name, Long userId, Pageable pageable);
 
-	/** Cases in which the user holds any role (judge, plaintiff or defendant). */
-	@Query("SELECT c FROM Case c WHERE c.name LIKE CONCAT(:name, '%') AND EXISTS "
+	/**
+	 * Cases in which the user holds any role (judge, plaintiff or defendant) and whose
+	 * name contains the text, ignoring case. {@code %}, {@code _} and {@code \\} in the
+	 * text are matched literally.
+	 */
+	@Query("SELECT c FROM Case c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')) ESCAPE '\\' AND EXISTS "
 			+ "(SELECT r FROM CaseRole r WHERE r.aCase = c AND r.user.id = :userId)")
-	Page<Case> findByNameStartingWithAndMember(String name, Long userId, Pageable pageable);
+	Page<Case> searchByNameAndMember(String name, Long userId, Pageable pageable);
 
-	/** Cases in which the user holds the given role. */
-	@Query("SELECT c FROM Case c WHERE c.name LIKE CONCAT(:name, '%') AND EXISTS "
+	/**
+	 * Like {@link #searchByNameAndMember} but only cases where the user has the given
+	 * role.
+	 */
+	@Query("SELECT c FROM Case c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')) ESCAPE '\\' AND EXISTS "
 			+ "(SELECT r FROM CaseRole r WHERE r.aCase = c AND r.user.id = :userId AND r.role.name = :roleName)")
-	Page<Case> findByNameStartingWithAndMemberRole(String name, Long userId, String roleName, Pageable pageable);
+	Page<Case> searchByNameAndMemberRole(String name, Long userId, String roleName, Pageable pageable);
 
 	/**
 	 * Retrieve an {@link Case} from the data store by id.

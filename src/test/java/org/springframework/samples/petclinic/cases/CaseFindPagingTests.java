@@ -29,7 +29,7 @@ class CaseFindPagingTests {
 
 	@Test
 	void nonPositivePageIsClampedToFirstPage() {
-		when(cases.findByNameStartingWithAndMember(anyString(), anyLong(), any(Pageable.class)))
+		when(cases.searchByNameAndMember(anyString(), anyLong(), any(Pageable.class)))
 			.thenReturn(new PageImpl<>(java.util.List.of()));
 		User user = new User();
 		user.setId(1L);
@@ -42,8 +42,7 @@ class CaseFindPagingTests {
 		}
 
 		ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-		verify(cases, org.mockito.Mockito.times(3)).findByNameStartingWithAndMember(anyString(), anyLong(),
-				captor.capture());
+		verify(cases, org.mockito.Mockito.times(3)).searchByNameAndMember(anyString(), anyLong(), captor.capture());
 		captor.getAllValues().forEach(p -> org.assertj.core.api.Assertions.assertThat(p.getPageNumber()).isZero());
 	}
 

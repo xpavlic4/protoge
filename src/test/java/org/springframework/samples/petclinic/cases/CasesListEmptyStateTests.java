@@ -75,9 +75,9 @@ class CasesListEmptyStateTests {
 
 	@BeforeEach
 	void setUp() {
-		when(cases.findByNameStartingWithAndMember(anyString(), anyLong(), any(Pageable.class)))
+		when(cases.searchByNameAndMember(anyString(), anyLong(), any(Pageable.class)))
 			.thenReturn(new PageImpl<>(List.of()));
-		when(cases.findByNameStartingWithAndMemberRole(anyString(), anyLong(), anyString(), any(Pageable.class)))
+		when(cases.searchByNameAndMemberRole(anyString(), anyLong(), anyString(), any(Pageable.class)))
 			.thenReturn(new PageImpl<>(List.of()));
 		User user = new User();
 		user.setId(1L);
