@@ -72,7 +72,7 @@ class CaseController {
 
 	@InitBinder
 	public void setAllowedFields(WebDataBinder dataBinder) {
-		dataBinder.setDisallowedFields("id", "*.id");
+		dataBinder.setDisallowedFields(BindingRules.disallowed("id", "*.id"));
 	}
 
 	@ModelAttribute("case")

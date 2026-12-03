@@ -15,6 +15,7 @@
  */
 package org.springframework.samples.petclinic.report;
 
+import org.springframework.samples.petclinic.cases.BindingRules;
 import org.springframework.samples.petclinic.cases.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -40,7 +41,7 @@ class ReportController {
 
 	@InitBinder
 	public void setAllowedFields(WebDataBinder dataBinder) {
-		dataBinder.setDisallowedFields("id", "*.id");
+		dataBinder.setDisallowedFields(BindingRules.disallowed("id", "*.id"));
 	}
 
 	public Case findCase(Integer caseId) {

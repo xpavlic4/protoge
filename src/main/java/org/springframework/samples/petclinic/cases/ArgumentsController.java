@@ -89,12 +89,13 @@ class ArgumentsController {
 
 	@InitBinder("case")
 	public void initCaseBinder(WebDataBinder dataBinder) {
-		dataBinder.setDisallowedFields("id", "*.id");
+		dataBinder.setDisallowedFields(BindingRules.disallowed("id", "*.id"));
 	}
 
 	@InitBinder("argument")
 	public void initPetBinder(WebDataBinder dataBinder) {
 		dataBinder.setValidator(new ArgumentValidator());
+		dataBinder.setDisallowedFields(BindingRules.disallowed());
 	}
 
 	@GetMapping("/arguments/new")
