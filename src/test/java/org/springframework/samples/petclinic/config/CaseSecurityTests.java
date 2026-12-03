@@ -8,6 +8,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.samples.petclinic.cases.Case;
+import org.springframework.samples.petclinic.cases.CaseRepository;
 import org.springframework.samples.petclinic.cases.CaseRole;
 import org.springframework.samples.petclinic.cases.CaseRoleRepository;
 import org.springframework.samples.petclinic.system.CustomUserPrincipal;
@@ -22,22 +23,35 @@ class CaseSecurityTests {
 
 	private final CaseSecurity security = new CaseSecurity();
 
+	private final CaseRepository cases = mock(CaseRepository.class);
+
 	CaseSecurityTests() {
 		ReflectionTestUtils.setField(security, "caseRoleRepository", repo);
+		ReflectionTestUtils.setField(security, "caseRepository", cases);
+		User creator = new User();
+		creator.setId(2L);
+		Case aCase = new Case();
+		aCase.setUser(creator);
+		when(cases.findById(1)).thenReturn(Optional.of(aCase));
 	}
 
 	@Test
-	void judgeMayEditAndAccess() {
-		Authentication auth = authWithRole(CaseRole.JUDGE);
+	void creatorMayEditAndAccess() {
+		Authentication auth = authWithRole(CaseRole.PLAINTIFF);
 
 		assertThat(security.checkCaseOwner(1, auth)).isTrue();
 		assertThat(security.checkCaseAccess(1, auth)).isTrue();
 	}
 
 	@Test
-	void partiesMayAccessButNotEdit() {
-		for (String role : new String[] { CaseRole.PLAINTIFF, CaseRole.DEFENDANT }) {
-			Authentication auth = authWithRole(role);
+	void otherUsersWithARoleMayAccessButNotEdit() {
+		for (String roleName : new String[] { CaseRole.JUDGE, CaseRole.DEFENDANT }) {
+			User user = new User();
+			user.setId(3L);
+			Role role = new Role();
+			role.setName(roleName);
+			when(repo.findByCaseIdAndUserId(1, 3L)).thenReturn(Optional.of(new CaseRole(new Case(), user, role)));
+			Authentication auth = auth(user);
 
 			assertThat(security.checkCaseOwner(1, auth)).isFalse();
 			assertThat(security.checkCaseAccess(1, auth)).isTrue();

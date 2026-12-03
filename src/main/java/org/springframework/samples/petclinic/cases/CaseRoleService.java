@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Assigns per-case roles. The creator of a case is its judge; the judge picks the
- * plaintiff and the defendant by email (the users must already exist).
+ * Assigns per-case roles. The creator of a case is its plaintiff and picks the judge and
+ * the defendant by email (the users must already exist).
  */
 @Service
 public class CaseRoleService {
@@ -31,19 +31,20 @@ public class CaseRoleService {
 	}
 
 	/**
-	 * Validates the party emails. Returns field name -> message key for every problem.
+	 * Validates the judge and defendant emails. Returns field name -> message key for
+	 * every problem.
 	 */
-	public Map<String, String> validateParties(User judge, String plaintiffEmail, String defendantEmail) {
+	public Map<String, String> validateParties(User creator, String judgeEmail, String defendantEmail) {
 		Map<String, String> errors = new LinkedHashMap<>();
-		User plaintiff = checkUser("plaintiffEmail", plaintiffEmail, judge, errors);
-		User defendant = checkUser("defendantEmail", defendantEmail, judge, errors);
-		if (plaintiff != null && defendant != null && plaintiff.getId().equals(defendant.getId())) {
+		User judge = checkUser("judgeEmail", judgeEmail, creator, errors);
+		User defendant = checkUser("defendantEmail", defendantEmail, creator, errors);
+		if (judge != null && defendant != null && judge.getId().equals(defendant.getId())) {
 			errors.put("defendantEmail", "role.duplicate");
 		}
 		return errors;
 	}
 
-	private User checkUser(String field, String email, User judge, Map<String, String> errors) {
+	private User checkUser(String field, String email, User creator, Map<String, String> errors) {
 		if (isBlank(email)) {
 			return null;
 		}
@@ -52,23 +53,23 @@ public class CaseRoleService {
 			errors.put(field, "role.userNotFound");
 			return null;
 		}
-		if (judge != null && judge.getId().equals(user.get().getId())) {
-			errors.put(field, "role.isJudge");
+		if (creator != null && creator.getId().equals(user.get().getId())) {
+			errors.put(field, "role.isCreator");
 			return null;
 		}
 		return user.get();
 	}
 
 	@Transactional
-	public void assignInitial(Case aCase, User judge, String plaintiffEmail, String defendantEmail) {
-		caseRoles.save(new CaseRole(aCase, judge, role(CaseRole.JUDGE)));
-		setParty(aCase, CaseRole.PLAINTIFF, plaintiffEmail);
+	public void assignInitial(Case aCase, User creator, String judgeEmail, String defendantEmail) {
+		caseRoles.save(new CaseRole(aCase, creator, role(CaseRole.PLAINTIFF)));
+		setParty(aCase, CaseRole.JUDGE, judgeEmail);
 		setParty(aCase, CaseRole.DEFENDANT, defendantEmail);
 	}
 
 	@Transactional
-	public void updateParties(Case aCase, String plaintiffEmail, String defendantEmail) {
-		setParty(aCase, CaseRole.PLAINTIFF, plaintiffEmail);
+	public void updateParties(Case aCase, String judgeEmail, String defendantEmail) {
+		setParty(aCase, CaseRole.JUDGE, judgeEmail);
 		setParty(aCase, CaseRole.DEFENDANT, defendantEmail);
 	}
 
@@ -92,7 +93,8 @@ public class CaseRoleService {
 			caseRoles.delete(r);
 			caseRoles.flush(); // free the (user, case) slot / old row before inserting
 		});
-		// a user holds one role per case: drop any other role of this user (never judge)
+		// a user holds one role per case: drop any other role of this user (never the
+		// creator, who cannot be picked)
 		caseRoles.findByCaseIdAndUserId(aCase.getId(), user.getId()).ifPresent(r -> {
 			caseRoles.delete(r);
 			caseRoles.flush();

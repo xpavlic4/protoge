@@ -48,7 +48,7 @@ public class Case extends NamedEntity {
 	private User user;
 
 	@Transient
-	private String plaintiffEmail;
+	private String judgeEmail;
 
 	@Transient
 	private String defendantEmail;
@@ -149,12 +149,12 @@ public class Case extends NamedEntity {
 	}
 
 	/** Form-only field: email of the plaintiff (stored as a CaseRole). */
-	public String getPlaintiffEmail() {
-		return plaintiffEmail;
+	public String getJudgeEmail() {
+		return judgeEmail;
 	}
 
-	public void setPlaintiffEmail(String plaintiffEmail) {
-		this.plaintiffEmail = plaintiffEmail;
+	public void setJudgeEmail(String judgeEmail) {
+		this.judgeEmail = judgeEmail;
 	}
 
 	/** Form-only field: email of the defendant (stored as a CaseRole). */

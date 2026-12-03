@@ -86,13 +86,13 @@ class CaseController {
 		Case aCase = this.cases.findById(caseId)
 			.orElseThrow(() -> new IllegalArgumentException("Case not found with id: " + caseId
 					+ ". Please ensure the ID is correct " + "and the case exists in the database."));
-		aCase.setPlaintiffEmail(caseRoleService.emailOf(caseId, CaseRole.PLAINTIFF));
+		aCase.setJudgeEmail(caseRoleService.emailOf(caseId, CaseRole.JUDGE));
 		aCase.setDefendantEmail(caseRoleService.emailOf(caseId, CaseRole.DEFENDANT));
 		return aCase;
 	}
 
-	private boolean rejectInvalidParties(Case aCase, User judge, BindingResult result) {
-		caseRoleService.validateParties(judge, aCase.getPlaintiffEmail(), aCase.getDefendantEmail())
+	private boolean rejectInvalidParties(Case aCase, User creator, BindingResult result) {
+		caseRoleService.validateParties(creator, aCase.getJudgeEmail(), aCase.getDefendantEmail())
 			.forEach((field, code) -> result.rejectValue(field, code, code));
 		return result.hasErrors();
 	}
@@ -114,7 +114,7 @@ class CaseController {
 		}
 		aCase.setUser(principal.getUser());
 		this.cases.save(aCase);
-		caseRoleService.assignInitial(aCase, principal.getUser(), aCase.getPlaintiffEmail(), aCase.getDefendantEmail());
+		caseRoleService.assignInitial(aCase, principal.getUser(), aCase.getJudgeEmail(), aCase.getDefendantEmail());
 		redirectAttributes.addFlashAttribute("message", "Created.");
 		return "redirect:/cases/" + aCase.getId();
 	}
@@ -202,7 +202,7 @@ class CaseController {
 		// keep the original creator: the form does not carry the owner
 		aCase.setUser(this.cases.findById(caseId).orElseThrow().getUser());
 		this.cases.save(aCase);
-		caseRoleService.updateParties(aCase, aCase.getPlaintiffEmail(), aCase.getDefendantEmail());
+		caseRoleService.updateParties(aCase, aCase.getJudgeEmail(), aCase.getDefendantEmail());
 		redirectAttributes.addFlashAttribute("message", "Case Values Updated");
 		return "redirect:/cases/{caseId}";
 	}
