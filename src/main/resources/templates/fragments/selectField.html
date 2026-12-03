@@ -23,6 +23,22 @@
         </div>
       </div>
     </th:block>
+    <!-- Optional choice of a user; the items are shown as they are -->
+    <th:block th:fragment="emailSelect (label, name, items)">
+      <div th:with="valid=${!#fields.hasErrors(name)}" th:class="${'form-group' + (valid ? '' : ' has-error')}"
+        class="form-group">
+        <label th:for="${name}" class="col-sm-2 control-label" th:text="${label}">Label</label>
+        <div class="col-sm-10">
+          <select class="form-select" th:field="*{__${name}__}">
+            <option value="" th:text="#{noParty}">-- nobody --</option>
+            <option th:each="item : ${items}" th:value="${item}" th:text="${item}">user@example.com</option>
+          </select>
+          <th:block th:if="${!valid}">
+            <span class="help-inline" th:errors="*{__${name}__}" th:text="#{error}">Error</span>
+          </th:block>
+        </div>
+      </div>
+    </th:block>
   </form>
 </body>
 

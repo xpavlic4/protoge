@@ -97,20 +97,25 @@ class CaseController {
 		return result.hasErrors();
 	}
 
-	@GetMapping("/cases/new")
-	public String initCreationForm() {
+	private String caseForm(Case aCase, Model model) {
+		model.addAttribute("partyEmails", caseRoleService.selectableEmails(aCase.getUser()));
 		return VIEWS_CASE_CREATE_OR_UPDATE_FORM;
+	}
+
+	@GetMapping("/cases/new")
+	public String initCreationForm(@ModelAttribute("case") Case aCase, Model model) {
+		return caseForm(aCase, model);
 	}
 
 	@PostMapping("/cases/new")
 	public String processCreationForm(@Valid Case aCase, BindingResult result, RedirectAttributes redirectAttributes,
-			@AuthenticationPrincipal CustomUserPrincipal principal) {
+			@AuthenticationPrincipal CustomUserPrincipal principal, Model model) {
 		if (!result.hasErrors()) {
 			rejectInvalidParties(aCase, principal.getUser(), result);
 		}
 		if (result.hasErrors()) {
 			redirectAttributes.addFlashAttribute("error", "There was an error in creating the case.");
-			return VIEWS_CASE_CREATE_OR_UPDATE_FORM;
+			return caseForm(aCase, model);
 		}
 		aCase.setUser(principal.getUser());
 		this.cases.save(aCase);
@@ -176,20 +181,22 @@ class CaseController {
 
 	@PreAuthorize("@caseSecurity.checkCaseOwner(#caseId, authentication)")
 	@GetMapping("/cases/{caseId}/edit")
-	public String initUpdateCaseForm(@PathVariable("caseId") int caseId) {
-		return VIEWS_CASE_CREATE_OR_UPDATE_FORM;
+	public String initUpdateCaseForm(@PathVariable("caseId") int caseId, @ModelAttribute("case") Case aCase,
+			Model model) {
+		return caseForm(aCase, model);
 	}
 
 	@PreAuthorize("@caseSecurity.checkCaseOwner(#caseId, authentication)")
 	@PostMapping("/cases/{caseId}/edit")
 	public String processUpdateCaseForm(@Valid Case aCase, BindingResult result, @PathVariable("caseId") int caseId,
-			RedirectAttributes redirectAttributes, @AuthenticationPrincipal CustomUserPrincipal principal) {
+			RedirectAttributes redirectAttributes, @AuthenticationPrincipal CustomUserPrincipal principal,
+			Model model) {
 		if (!result.hasErrors()) {
 			rejectInvalidParties(aCase, aCase.getUser(), result);
 		}
 		if (result.hasErrors()) {
 			redirectAttributes.addFlashAttribute("error", "There was an error in updating the case.");
-			return VIEWS_CASE_CREATE_OR_UPDATE_FORM;
+			return caseForm(aCase, model);
 		}
 
 		if (aCase.getId() != caseId) {

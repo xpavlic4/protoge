@@ -1,9 +1,11 @@
 package org.springframework.samples.petclinic.cases;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.samples.petclinic.system.Role;
 import org.springframework.samples.petclinic.system.RoleRepository;
 import org.springframework.samples.petclinic.system.User;
@@ -28,6 +30,20 @@ public class CaseRoleService {
 		this.caseRoles = caseRoles;
 		this.roles = roles;
 		this.users = users;
+	}
+
+	/**
+	 * Emails offered as judge or defendant: every known user except the case creator, who
+	 * is the plaintiff.
+	 */
+	@Transactional(readOnly = true)
+	public List<String> selectableEmails(User creator) {
+		return users.findAll(Sort.by("email"))
+			.stream()
+			.filter(u -> creator == null || !u.getId().equals(creator.getId()))
+			.map(User::getEmail)
+			.filter(email -> !isBlank(email))
+			.toList();
 	}
 
 	/**

@@ -10,12 +10,12 @@
       th:replace="~{fragments/inputField :: input (#{identificator}, 'name', 'text')}" />
   </div>
   <div class="form-group has-feedback">
-    <input
-      th:replace="~{fragments/inputField :: input (#{judgeEmail}, 'judgeEmail', 'text')}" />
+    <th:block
+      th:replace="~{fragments/selectField :: emailSelect (#{judgeEmail}, 'judgeEmail', ${partyEmails})}" />
   </div>
   <div class="form-group has-feedback">
-    <input
-      th:replace="~{fragments/inputField :: input (#{defendantEmail}, 'defendantEmail', 'text')}" />
+    <th:block
+      th:replace="~{fragments/selectField :: emailSelect (#{defendantEmail}, 'defendantEmail', ${partyEmails})}" />
   </div>
   <div class="form-group">
     <div class="col-sm-offset-2 col-sm-10">

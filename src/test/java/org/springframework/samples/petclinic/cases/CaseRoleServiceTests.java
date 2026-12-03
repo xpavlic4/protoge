@@ -8,10 +8,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.Sort;
 import org.springframework.samples.petclinic.system.Role;
 import org.springframework.samples.petclinic.system.RoleRepository;
 import org.springframework.samples.petclinic.system.User;
@@ -28,6 +30,13 @@ class CaseRoleServiceTests {
 	private final CaseRoleService service = new CaseRoleService(caseRoles, roles, users);
 
 	private final User creator = user(1L, "creator@x.cz");
+
+	@Test
+	void selectableEmailsLeaveOutTheCreator() {
+		when(users.findAll(Sort.by("email"))).thenReturn(List.of(user(2L, "a@x.cz"), creator, user(3L, "d@x.cz")));
+
+		assertThat(service.selectableEmails(creator)).containsExactly("a@x.cz", "d@x.cz");
+	}
 
 	@Test
 	void unknownEmailIsRejected() {
