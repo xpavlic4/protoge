@@ -214,6 +214,14 @@ class CaseController {
 		return "redirect:/cases/{caseId}";
 	}
 
+	@PreAuthorize("@caseSecurity.checkCaseOwner(#caseId, authentication)")
+	@PostMapping("/cases/{caseId}/delete")
+	public String deleteCase(@PathVariable("caseId") int caseId, RedirectAttributes redirectAttributes) {
+		this.cases.deleteWithContents(caseId);
+		redirectAttributes.addFlashAttribute("caseDeleted", true);
+		return "redirect:/cases";
+	}
+
 	/**
 	 * Displays a case.
 	 * @param caseId the ID of the case to display

@@ -32,9 +32,16 @@
   </tr>
 </table>
 
-<a th:href="@{__${case.id}__/edit}" class="btn btn-primary" th:text="#{edit}">Edit</a>
-<a th:href="@{/cases/__${case.id}__/export}" download class="btn btn-primary">Export Excel</a>
-<a th:href="@{/cases/__${case.id}__/tree}" class="btn btn-primary" th:text="#{showTree}">Tree</a>
+<div class="d-flex flex-wrap align-items-stretch gap-2 mt-3">
+  <a th:href="@{__${case.id}__/edit}" class="btn btn-primary mt-0" th:text="#{edit}">Edit</a>
+  <a th:href="@{/cases/__${case.id}__/export}" download class="btn btn-primary mt-0">Export Excel</a>
+  <a th:href="@{/cases/__${case.id}__/tree}" class="btn btn-primary mt-0" th:text="#{showTree}">Tree</a>
+  <form th:if="${case.user != null and case.user.id == #authentication.principal.user.id}"
+        th:action="@{/cases/__${case.id}__/delete}" method="post" class="d-flex" id="delete-case-form"
+        th:data-confirm="#{caseDeleteConfirm}" onsubmit="return confirm(this.dataset.confirm)">
+    <button type="submit" class="btn btn-danger" th:text="#{delete}">Delete</button>
+  </form>
+</div>
 <br/>
 <br/>
 <a th:href="@{/reports/__${case.id}__}" class="btn btn-success" th:text="#{computeReport}">Compute Report</a>

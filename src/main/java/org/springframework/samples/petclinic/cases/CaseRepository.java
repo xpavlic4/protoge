@@ -22,6 +22,7 @@ import jakarta.annotation.Nonnull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -78,6 +79,34 @@ public interface CaseRepository extends JpaRepository<Case, Integer> {
 	@Query("SELECT c FROM Case c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')) ESCAPE '\\' AND EXISTS "
 			+ "(SELECT r FROM CaseRole r WHERE r.aCase = c AND r.user.id = :userId AND r.role.name = :roleName)")
 	Page<Case> searchByNameAndMemberRole(String name, Long userId, String roleName, Pageable pageable);
+
+	@Modifying
+	@Query(value = "DELETE FROM evaluations WHERE argument_id IN (SELECT id FROM arguments WHERE case_id = :caseId)",
+			nativeQuery = true)
+	void deleteEvaluationsOfCase(Integer caseId);
+
+	/**
+	 * Attacks are arguments of the same case, so one statement removes the whole tree.
+	 */
+	@Modifying
+	@Query(value = "DELETE FROM arguments WHERE case_id = :caseId", nativeQuery = true)
+	void deleteArgumentsOfCase(Integer caseId);
+
+	/** The role assignments go with the row (ON DELETE CASCADE). */
+	@Modifying
+	@Query(value = "DELETE FROM cases WHERE id = :caseId", nativeQuery = true)
+	void deleteCaseRow(Integer caseId);
+
+	/**
+	 * Deletes the case with its arguments, attacks, evaluations and roles. The database
+	 * does not cascade to arguments and evaluations, so they go first.
+	 */
+	@Transactional
+	default void deleteWithContents(Integer caseId) {
+		deleteEvaluationsOfCase(caseId);
+		deleteArgumentsOfCase(caseId);
+		deleteCaseRow(caseId);
+	}
 
 	/**
 	 * Retrieve an {@link Case} from the data store by id.

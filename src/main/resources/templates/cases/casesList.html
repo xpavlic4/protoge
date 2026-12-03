@@ -6,6 +6,8 @@
 
 <h2 th:text="#{cases}">Cases</h2>
 
+<div th:if="${caseDeleted}" class="alert alert-success" role="status" th:text="#{caseDeleted}">Case deleted.</div>
+
 <form th:action="@{/cases}" method="get" class="d-flex align-items-stretch gap-2 mb-3" id="search-cases-form" role="search">
   <input type="search" name="name" class="form-control" maxlength="80" th:value="${query}"
          th:placeholder="#{casesSearchPlaceholder}" th:aria-label="#{identificator}"/>
