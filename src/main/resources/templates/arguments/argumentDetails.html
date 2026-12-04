@@ -52,11 +52,11 @@
 <h2 th:text="#{argument}" class="mt-2">Argument</h2>
 
 <div th:if="${message}" class="alert alert-success" id="success-message">
-  <span th:text="${message}"></span>
+  <span th:text="${#messages.msg(message)}"></span>
 </div>
 
 <div th:if="${error}" class="alert alert-danger" id="error-message">
-  <span th:text="${error}"></span>
+  <span th:text="${#messages.msg(error)}"></span>
 </div>
 
 

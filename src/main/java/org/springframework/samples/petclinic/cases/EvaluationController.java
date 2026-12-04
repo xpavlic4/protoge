@@ -102,7 +102,7 @@ class EvaluationController {
 
 		aCase.addEvaluation(argumentId, evaluation);
 		this.cases.save(aCase);
-		redirectAttributes.addFlashAttribute("message", "Added.");
+		redirectAttributes.addFlashAttribute("message", "flash.added");
 		return "redirect:/cases/{caseId}";
 	}
 
@@ -115,7 +115,7 @@ class EvaluationController {
 			.orElseThrow(() -> new IllegalArgumentException("Case with id " + caseId + " not found."));
 		aCase.deleteEvaluation(argumentId, evaluationId);
 		cases.save(aCase);
-		redirectAttributes.addFlashAttribute("message", "Evaluation deleted successfully");
+		redirectAttributes.addFlashAttribute("message", "flash.evaluationDeleted");
 		return "redirect:/cases/" + caseId;
 	}
 

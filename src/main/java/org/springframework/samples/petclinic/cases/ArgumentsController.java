@@ -134,7 +134,7 @@ class ArgumentsController {
 
 		aCase.addArgument(argument);
 		this.cases.save(aCase);
-		redirectAttributes.addFlashAttribute("message", "Added.");
+		redirectAttributes.addFlashAttribute("message", "flash.added");
 		return "redirect:/cases/{caseId}";
 	}
 
@@ -182,7 +182,7 @@ class ArgumentsController {
 		argument.setUser(principal.getUser());
 		argument.setId(argumentId);
 		this.arguments.save(argument);
-		redirectAttributes.addFlashAttribute("message", "Edited.");
+		redirectAttributes.addFlashAttribute("message", "flash.edited");
 		return "redirect:/cases/{caseId}";
 	}
 

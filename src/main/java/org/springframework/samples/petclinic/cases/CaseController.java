@@ -114,13 +114,13 @@ class CaseController {
 			rejectInvalidParties(aCase, principal.getUser(), result);
 		}
 		if (result.hasErrors()) {
-			redirectAttributes.addFlashAttribute("error", "There was an error in creating the case.");
+			redirectAttributes.addFlashAttribute("error", "flash.caseCreateError");
 			return caseForm(aCase, model);
 		}
 		aCase.setUser(principal.getUser());
 		this.cases.save(aCase);
 		caseRoleService.assignInitial(aCase, principal.getUser(), aCase.getJudgeEmail(), aCase.getDefendantEmail());
-		redirectAttributes.addFlashAttribute("message", "Created.");
+		redirectAttributes.addFlashAttribute("message", "flash.created");
 		return "redirect:/cases/" + aCase.getId();
 	}
 
@@ -195,13 +195,13 @@ class CaseController {
 			rejectInvalidParties(aCase, aCase.getUser(), result);
 		}
 		if (result.hasErrors()) {
-			redirectAttributes.addFlashAttribute("error", "There was an error in updating the case.");
+			redirectAttributes.addFlashAttribute("error", "flash.caseUpdateError");
 			return caseForm(aCase, model);
 		}
 
 		if (aCase.getId() != caseId) {
 			result.rejectValue("id", "mismatch", "The case ID in the form does not match the URL.");
-			redirectAttributes.addFlashAttribute("error", "Case ID mismatch. Please try again.");
+			redirectAttributes.addFlashAttribute("error", "flash.caseIdMismatch");
 			return "redirect:/cases/{caseId}/edit";
 		}
 
@@ -210,7 +210,7 @@ class CaseController {
 		aCase.setUser(this.cases.findById(caseId).orElseThrow().getUser());
 		this.cases.save(aCase);
 		caseRoleService.updateParties(aCase, aCase.getJudgeEmail(), aCase.getDefendantEmail());
-		redirectAttributes.addFlashAttribute("message", "Case Values Updated");
+		redirectAttributes.addFlashAttribute("message", "flash.caseUpdated");
 		return "redirect:/cases/{caseId}";
 	}
 

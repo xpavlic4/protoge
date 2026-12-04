@@ -118,6 +118,18 @@ class CaseDeleteButtonTests {
 		verify(cases, never()).deleteWithContents(any());
 	}
 
+	@Test
+	void confirmationAfterCreatingIsShownInTheUsersLanguage() throws Exception {
+		givenCaseCreatedBy(1L);
+		givenParticipant(1L);
+		User czech = user(1L);
+		czech.setLanguage("cs");
+
+		mockMvc.perform(get("/cases/5").session(loggedIn(czech)).flashAttr("message", "flash.created"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("<span>Vytvořeno.</span>")));
+	}
+
 	private void givenCaseCreatedBy(long userId) {
 		Case aCase = new Case();
 		aCase.setId(5);
