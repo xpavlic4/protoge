@@ -92,6 +92,9 @@ class ArgumentDetailsPageTests {
 		mockMvc.perform(get("/cases/1/arguments/10/detail").principal(loggedIn()))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("/cases/1/arguments/13/evaluations/30/delete")))
+			.andExpect(content().string(containsString("/cases/1/arguments/13/rebutting/new")))
+			.andExpect(content().string(containsString("data-status=\"NONE\"")))
+			.andExpect(content().string(containsString("id=\"argument-filter\"")))
 			.andExpect(content().string(not(containsString("/cases/1/arguments/12/evaluations/30/delete"))));
 	}
 

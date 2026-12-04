@@ -118,148 +118,20 @@
 <th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${argument.id}__/undermining/new}" class="btn btn-primary">Undermining</a></th:block>
 <th:block th:if="${canContribute}"><div class="tooltip2">&nbsp;?<span class="tooltiptext">Podkopání (undermining) je označení útoku, který je veden na premisu. Undermining is the name of an attack that is conducted on a premise.</span>
 </div></th:block>
-<h2 th:text="#{attacks}" class="mt-2">Attacks</h2>
+<h2 class="mt-2"><span th:text="#{attacks}">Attacks</span> (<span th:text="${#sets.size(argument.attacks)}">0</span>)</h2>
 
-<div th:if="${argument.attacks.size() < 1}" >
-  No attacks.
-</div>
+<th:block th:replace="~{fragments/argumentList :: styles}"></th:block>
+<p th:if="${argument.attacks.isEmpty()}" class="text-secondary" th:text="#{noAttacks}">No attacks.</p>
+<th:block th:unless="${argument.attacks.isEmpty()}">
+  <div th:replace="~{fragments/argumentList :: filter}"></div>
+  <ul class="list-group argument-rows" id="argument-list">
+    <th:block th:each="attack, row : ${argument.attacks}">
+      <li th:replace="~{fragments/argumentList :: attackRow(${attack}, ${row.count})}"></li>
+    </th:block>
+  </ul>
+  <th:block th:replace="~{fragments/argumentList :: filterScript}"></th:block>
+</th:block>
 
-<table class="table table-striped">
-  <tr th:each="arg: ${argument.attacks}">
-    <table class="table">
-      <tr>
-        <td><h3>Attack</h3></td>
-      </tr>
-      <tr>
-        <td>
-          <table class="table table-striped">
-            <tr>
-              <td th:text="#{predicate}">Predicate</td>
-              <td th:text="${arg.predicate}"></td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>, <i th:text="#{because}">because</i></td>
-            </tr>
-            <tr>
-              <td th:text="#{premise}">Premise</td>
-              <td th:text="${arg.premise}"></td>
-            </tr>
-            <tr>
-              <td th:text="#{warrant}">Warrant</td>
-              <td th:text="${arg.warrant}"></td>
-            </tr>
-            <tr>
-              <td th:text="#{source}">Source</td>
-              <td th:text="${arg.source?.name}"></td>
-            </tr>
-            <tr>
-              <td th:text="#{evaluations}">Evaluations</td>
-              <td>
-                <table class="table table-condensed">
-                  <tr th:each="ev : ${arg.evaluations}">
-                    <td th:text="#{intensity}">Intensity:</td>
-                    <td th:text="${ev?.intensity}"></td>
-                    <td th:text="#{status}">Status:</td>
-                    <td th:text="${ev?.verification_status}"></td>
-                    <td><th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${arg.id}__/evaluations/__${ev.id}__/delete}"
-                           class="btn btn-danger" th:text="#{delete}">Delete</a></th:block></td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-          <th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${arg.id}__/edit}" class="btn btn-primary" th:text="#{edit}">Edit</a></th:block>
-          <a th:href="@{/cases/__${case.id}__/arguments/__${arg.id}__/detail}" class="btn btn-primary" th:text="#{detail}">Detail</a>
-
-          <button th:if="${arg.isEvaluated()}" class="btn btn-primary" disabled th:text="#{alreadyEvaluated}">Already
-            evaluated
-          </button>
-          <th:block th:if="${canContribute}"><a th:if="${!arg.isEvaluated()}" th:href="@{/cases/__${case.id}__/arguments/__${arg.id}__/evaluations/new}"
-             class="btn btn-primary" th:text="#{newEvaluation}">New evaluation</a></th:block>
-          <th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${arg.id}__/rebutting/new}" class="btn btn-primary">Rebutting</a></th:block>
-          <th:block th:if="${canContribute}"><div class="tooltip2">&nbsp;?<span class="tooltiptext">Vyvrácení (rebutting) je označení útoku, který je veden na predikát (závěr). Rebutting is the name of an attack that is directed at a predicate (conclusion).</span>
-          </div></th:block>
-          <th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${arg.id}__/undercutting/new}" class="btn btn-primary"
-             disabled="true">Undercutting</a></th:block>
-          <th:block th:if="${canContribute}"><div class="tooltip2">&nbsp;?<span class="tooltiptext">Odříznutí (undercutting) je označení útoku, který je veden na vazbu (inference) mezi premisou a závěrem. Undercutting is the name of an attack that is conducted on the link (inference) between the premise and the conclusion.</span>
-          </div></th:block>
-          <th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${arg.id}__/undermining/new}" class="btn btn-primary">Undermining</a></th:block>
-          <th:block th:if="${canContribute}"><div class="tooltip2">&nbsp;?<span class="tooltiptext">Podkopání (undermining) je označení útoku, který je veden na premisu. Undermining is the name of an attack that is conducted on a premise.</span>
-          </div></th:block>
-
-          <table class="table table-striped">
-            <tr th:each="attack : ${arg.attacks}">
-              <table class="table table-striped">
-                <tr>
-                  <td><img src="../static/resources/images/arrow.svg" th:src="@{/resources/images/arrow.svg}"
-                           width="50px" alt="<-"/></td>
-                  <td th:text="${attack.predicate}"></td>
-                  <td th:text="#{because}"></td>
-                  <td th:text="${attack.premise}"></td>
-                  <!--              <td th:text="${attack.user?.name}"></td>-->
-
-                  <td><th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${attack.id}__/edit}" class="btn btn-primary"
-                         th:text="#{edit}">Edit</a></th:block></td>
-                  <td><button th:if="${attack.isEvaluated()}" class="btn btn-primary" disabled th:text="#{alreadyEvaluated}">Already
-                    evaluated
-                  </button>
-                  </td>
-                  <td th:each="evaluation : ${attack.evaluations}">
-                    <th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${attack.id}__/evaluations/__${evaluation.id}__/delete}"
-                       class="btn btn-danger" th:text="#{delete}">Delete</a></th:block>
-                  </td>
-                  <td>
-                    <th:block th:if="${canContribute}"><a th:if="${!attack.isEvaluated()}" th:href="@{/cases/__${case.id}__/arguments/__${attack.id}__/evaluations/new}"
-                       class="btn btn-primary" th:text="#{newEvaluation}">New evaluation</a></th:block>
-                  </td>
-                  <td><th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${attack.id}__/rebutting/new}" class="btn btn-primary">Rebutting</a></th:block>
-                  </td>
-                  <td><th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${attack.id}__/undercutting/new}" class="btn btn-primary"
-                         disabled="true">Undercutting</a></th:block></td>
-                  <td><th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${attack.id}__/undermining/new}" class="btn btn-primary">Undermining</a></th:block>
-                  </td>
-                </tr>
-                <tr>
-                  <td>&nbsp;</td>
-                  <td colspan="9">
-                    <table th:if="${attack.attacks.size() > 0}" class="table table-striped">
-                      <tr th:each="att2 : ${attack.attacks}">
-                        <td><img src="../static/resources/images/arrow.svg" th:src="@{/resources/images/arrow.svg}"
-                                 width="50px" alt="<-"/></td>
-                        <td th:text="${att2.predicate}"></td>
-                        <td th:text="#{because}"></td>
-                        <td th:text="${att2.premise}"></td>
-                        <td><th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${att2.id}__/edit}" class="btn btn-primary"
-                               th:text="#{edit}">Edit</a></th:block></td>
-                        <td><button th:if="${att2.isEvaluated()}" class="btn btn-primary" disabled th:text="#{alreadyEvaluated}">Already
-                          evaluated
-                        </button>
-                          <th:block th:if="${canContribute}"><a th:if="${!att2.isEvaluated()}" th:href="@{/cases/__${case.id}__/arguments/__${att2.id}__/evaluations/new}"
-                             class="btn btn-primary" th:text="#{newEvaluation}">New evaluation</a></th:block>
-                        </td>
-                        <td th:each="evaluation : ${att2.evaluations}">
-                          <th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${att2.id}__/evaluations/__${evaluation.id}__/delete}"
-                             class="btn btn-danger" th:text="#{delete}">Delete</a></th:block>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-              </table>
-
-            </tr>
-
-          </table>
-        </td>
-      </tr>
-      <tr>
-        <td>&nbsp;</td>
-      </tr>
-    </table>
-  </tr>
-
-</table>
 <script>
   // Function to hide the success and error messages after 3 seconds
   function hideMessages() {

@@ -48,30 +48,16 @@
 
 <br/>
 <br/>
-<style>
-  #argument-list summary {
-    cursor: pointer;
-    overflow-wrap: anywhere;
-  }
-  #argument-list details > dl {
-    overflow-wrap: anywhere;
-  }
-</style>
+<th:block th:replace="~{fragments/argumentList :: styles}"></th:block>
 
 <h2><span th:text="#{arguments}">Arguments</span> (<span th:text="${#lists.size(rootAruments)}">0</span>)</h2>
 <th:block th:if="${canContribute}"><a th:href="@{__${case.id}__/arguments/new}" class="btn btn-primary" th:text="#{addArgument}">Add argument</a></th:block>
 
-<div class="btn-group my-3 d-block" role="group" id="argument-filter" th:aria-label="#{argumentFilter}"
-     th:unless="${#lists.isEmpty(rootAruments)}">
-  <button type="button" class="btn btn-outline-secondary active" aria-pressed="true" data-filter="ALL"
-          th:text="#{argumentFilterAll}">All</button>
-  <button type="button" class="btn btn-outline-secondary" aria-pressed="false" data-filter="NONE"
-          th:text="#{notEvaluated}">Not evaluated</button>
-  <button type="button" class="btn btn-outline-secondary" aria-pressed="false" data-filter="JUSTIFIED"
-          th:text="#{JUSTIFIED}">Justified</button>
-</div>
+<th:block th:unless="${#lists.isEmpty(rootAruments)}">
+  <div th:replace="~{fragments/argumentList :: filter}"></div>
+</th:block>
 
-<ul class="list-group" id="argument-list">
+<ul class="list-group argument-rows" id="argument-list">
   <li class="list-group-item" th:each="arg, row : ${rootAruments}"
       th:with="statuses=${arg.evaluations.?[verification_status != null].![verification_status.name()]}"
       th:attr="data-status=${statuses.contains('JUSTIFIED') ? 'JUSTIFIED' : (statuses.isEmpty() ? 'NONE' : statuses[0])}">
@@ -90,32 +76,13 @@
       </dl>
     </details>
     <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
-      <span class="badge text-bg-danger" th:if="${statuses.contains('JUSTIFIED')}" th:text="#{JUSTIFIED}">Justified</span>
-      <span class="badge text-bg-light border" th:if="${statuses.isEmpty()}" th:text="#{notEvaluated}">Not evaluated</span>
-      <span class="badge text-bg-secondary" th:if="${!statuses.isEmpty() and !statuses.contains('JUSTIFIED')}"
-            th:text="${#messages.msg(statuses[0])}">Overruled</span>
+      <th:block th:replace="~{fragments/argumentList :: badge(${statuses})}"></th:block>
       <span class="text-secondary" th:text="#{attackCount(${#sets.size(arg.attacks)})}">Attacks: 0</span>
       <a th:href="@{/cases/__${case.id}__/arguments/__${arg.id}__/detail}" class="ms-auto" th:text="#{detail}">Detail</a>
     </div>
   </li>
 </ul>
-<p id="no-matching-arguments" class="text-secondary" hidden th:text="#{noMatchingArguments}">No matching arguments.</p>
-
-<script>
-  document.querySelectorAll("#argument-filter button").forEach(button => button.addEventListener("click", () => {
-    const filter = button.dataset.filter;
-    document.querySelectorAll("#argument-filter button").forEach(other => {
-      other.classList.toggle("active", other === button);
-      other.setAttribute("aria-pressed", other === button);
-    });
-    let shown = 0;
-    document.querySelectorAll("#argument-list > li").forEach(item => {
-      item.hidden = filter !== "ALL" && item.dataset.status !== filter;
-      shown += item.hidden ? 0 : 1;
-    });
-    document.getElementById("no-matching-arguments").hidden = shown > 0;
-  }));
-</script>
+<th:block th:replace="~{fragments/argumentList :: filterScript}"></th:block>
 <script>
   // Function to hide the success and error messages after 3 seconds
   function hideMessages() {
