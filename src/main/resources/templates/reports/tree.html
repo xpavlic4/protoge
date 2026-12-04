@@ -6,6 +6,26 @@
 
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <style>
+  .tree-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-bottom: 12px;
+  }
+  .tree-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tree-legend i {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: #3b82f6;
+  }
+  .tree-legend i.justified {
+    background: #dc2626;
+  }
   #chart-container {
     width: 100%;
     max-height: 80vh;
@@ -46,6 +66,11 @@
 <br />
 <br />
 <h2>Case tree</h2>
+
+<div class="tree-legend">
+  <span><i class="justified"></i><span th:text="#{treeLegendJustified}">Justified</span></span>
+  <span><i></i><span th:text="#{treeLegendOther}">Not justified or not yet evaluated</span></span>
+</div>
 
 <div id="chart-container"></div>
 
