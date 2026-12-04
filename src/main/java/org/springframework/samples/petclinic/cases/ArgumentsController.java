@@ -155,10 +155,9 @@ class ArgumentsController {
 
 	@PostMapping("/arguments/{argumentId}/edit")
 	@PreAuthorize("@caseSecurity.checkCaseAccess(#caseId, authentication)")
-	public String processUpdateForm(Case aCase, @Valid Argument argument,
-			@PathVariable(name = "argumentId") Integer argumentId, BindingResult result,
-			RedirectAttributes redirectAttributes, @AuthenticationPrincipal CustomUserPrincipal principal,
-			@PathVariable("caseId") int caseId) {
+	public String processUpdateForm(Case aCase, @Valid Argument argument, BindingResult result,
+			@PathVariable(name = "argumentId") Integer argumentId, RedirectAttributes redirectAttributes,
+			@AuthenticationPrincipal CustomUserPrincipal principal, @PathVariable("caseId") int caseId) {
 
 		// String petName = argument.getName();
 

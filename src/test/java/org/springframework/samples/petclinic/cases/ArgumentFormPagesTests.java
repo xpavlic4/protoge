@@ -3,10 +3,14 @@ package org.springframework.samples.petclinic.cases;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -90,6 +94,20 @@ class ArgumentFormPagesTests {
 			mockMvc.perform(post(url).param("predicate", "p").param("premise", "z").principal(loggedIn()))
 				.andExpect(redirectedUrl("/cases/1/arguments/10/detail"));
 		}
+	}
+
+	@Test
+	void invalidEditShowsTheFormAgainAndSavesNothing() throws Exception {
+		givenCaseWithArgument();
+
+		mockMvc.perform(
+				post("/cases/1/arguments/10/edit").param("predicate", "").param("premise", "z").principal(loggedIn()))
+			.andExpect(status().isOk())
+			.andExpect(view().name("arguments/createOrUpdateArgumentForm"))
+			.andExpect(model().attributeHasFieldErrors("argument", "predicate"))
+			.andExpect(content().string(containsString("href=\"/cases/1/arguments/10/detail\">Cancel</a>")));
+
+		verify(arguments, never()).save(any());
 	}
 
 	private void givenCaseWithArgument() {
