@@ -82,6 +82,24 @@ class ReportPageTests {
 			.andExpect(content().string(containsString(">Defensible</td>")));
 	}
 
+	@Test
+	void showsHeadingsInCzech() throws Exception {
+		Case aCase = new Case();
+		aCase.setId(1);
+		when(cases.findById(1)).thenReturn(Optional.of(aCase));
+		when(caseSecurity.checkCaseView(eq(1), any())).thenReturn(true);
+		TestingAuthenticationToken auth = loggedIn();
+		((CustomUserPrincipal) auth.getPrincipal()).getUser().setLanguage("cs");
+
+		mockMvc.perform(get("/reports/1").principal(auth))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString(">Report případu</h2>")))
+			.andExpect(content().string(containsString(">Zpět</a>")))
+			.andExpect(content().string(containsString(">Premisa</th>")))
+			.andExpect(content().string(containsString(">Stav</th>")))
+			.andExpect(content().string(containsString(">Zamítnuté a obhajitelné</h3>")));
+	}
+
 	@AfterEach
 	void clearContext() {
 		SecurityContextHolder.clearContext();

@@ -7,11 +7,11 @@
   <body>
 
 
-  <a th:href="@{/cases/__${case.id}__}" class="btn btn-primary">Back</a>
+  <a th:href="@{/cases/__${case.id}__}" class="btn btn-primary" th:text="#{back}">Back</a>
   <br />
   <br />
   <br />
-  <h2>Case report</h2>
+  <h2 th:text="#{caseReport}">Case report</h2>
 
     <div th:if="${message}" class="alert alert-success" id="success-message">
       <span th:text="${#messages.msg(message)}"></span>
@@ -22,15 +22,15 @@
     </div>
 
 
-    <h3>Arguments</h3>
+    <h3 th:text="#{arguments}">Arguments</h3>
   
     <table class="table table-striped">
       <thead>
       <tr>
-        <th>Argument</th>
+        <th th:text="#{argument}">Argument</th>
         <th></th>
-        <th>Premise</th>
-        <th>Status</th>
+        <th th:text="#{premise}">Premise</th>
+        <th th:text="#{status}">Status</th>
       </tr>
       </thead>
       <tr th:each="arg: ${report}">
@@ -58,10 +58,10 @@
       <table class="table table-striped">
         <thead>
         <tr>
-          <th>Argument</th>
+          <th th:text="#{argument}">Argument</th>
           <th></th>
-          <th>Premise</th>
-          <th>Status</th>
+          <th th:text="#{premise}">Premise</th>
+          <th th:text="#{status}">Status</th>
         </tr>
         </thead>
         <tr th:each="arg: ${reportOverruled}">
