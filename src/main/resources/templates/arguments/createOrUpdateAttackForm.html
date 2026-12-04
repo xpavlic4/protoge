@@ -3,6 +3,8 @@
 
 <body>
 
+  <nav th:replace="~{fragments/breadcrumbs :: trail(${case}, ${argument.id}, #{newAttack})}"></nav>
+
   <h2>
     <th:block th:if="${attack['new']}">New </th:block>
     attack
@@ -37,6 +39,7 @@
         <input type="hidden" name="argumentId" th:value="${argument.id}" />
         <input type="hidden" name="caseId" th:value="${case.id}" />
         <button class="btn btn-primary" type="submit" >OK</button>
+        <a class="btn btn-outline-secondary" th:href="@{/cases/__${case.id}__/arguments/__${argument.id}__/detail}" th:text="#{cancel}">Cancel</a>
       </div>
     </div>
   </form>

@@ -16,6 +16,7 @@
 package org.springframework.samples.petclinic.cases;
 
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 import jakarta.persistence.*;
@@ -110,6 +111,21 @@ public class Case extends NamedEntity {
 	// }
 	// return null;
 	// }
+
+	/**
+	 * The argument with the given id preceded by the arguments it attacks, starting with
+	 * the root argument. Empty when the case has no such argument.
+	 */
+	public List<Argument> getArgumentPath(Integer id) {
+		LinkedList<Argument> path = new LinkedList<>();
+		Argument argument = id == null ? null : getArgument(id);
+		// the contains check stops a (corrupt) cycle of parents
+		while (argument != null && !path.contains(argument)) {
+			path.addFirst(argument);
+			argument = argument.getParentId() == null ? null : getArgument(argument.getParentId());
+		}
+		return path;
+	}
 
 	@Override
 	public String toString() {

@@ -3,6 +3,8 @@
 
 <body>
 
+<nav th:replace="~{fragments/breadcrumbs :: trail(${case}, null, ${case['new']} ? #{newCase} : #{edit})}"></nav>
+
 <h2 th:text="#{case}">Case</h2>
 <form th:object="${case}" class="form-horizontal" id="add-owner-form" method="post">
   <div class="form-group has-feedback">
@@ -22,6 +24,8 @@
       <button
         th:with="text=${case['new']} ? 'Add' : 'Edit'"
         class="btn btn-primary" type="submit" th:text="${text}">Add</button>
+      <a class="btn btn-outline-secondary" th:href="${case['new']} ? @{/cases} : @{/cases/{id}(id=${case.id})}"
+         th:text="#{cancel}">Cancel</a>
     </div>
   </div>
 </form>

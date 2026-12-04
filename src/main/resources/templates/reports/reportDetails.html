@@ -7,10 +7,7 @@
   <body>
 
 
-  <a th:href="@{/cases/__${case.id}__}" class="btn btn-primary" th:text="#{back}">Back</a>
-  <br />
-  <br />
-  <br />
+  <nav th:replace="~{fragments/breadcrumbs :: trail(${case}, null, #{caseReport})}"></nav>
   <h2 th:text="#{caseReport}">Case report</h2>
 
     <div th:if="${message}" class="alert alert-success" id="success-message">

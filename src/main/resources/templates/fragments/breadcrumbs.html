@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org">
+
+<body>
+
+<!--/*
+  Cases > case name > argument > attacks > current.
+  aCase: null on the "new case" page; argumentId: null when not on an argument;
+  current: label of the last, unlinked step, or null when the case or argument is it.
+  The trail follows the structure of the case, not the browser history.
+*/-->
+<nav th:fragment="trail(aCase, argumentId, current)" th:aria-label="#{breadcrumbLabel}"
+     th:with="path=${aCase != null ? aCase.getArgumentPath(argumentId) : {}}">
+  <style>
+    .breadcrumb .crumb-name {
+      display: inline-block;
+      max-width: 16rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: bottom;
+    }
+  </style>
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a th:href="@{/cases}" th:text="#{cases}">Cases</a></li>
+    <li class="breadcrumb-item" th:if="${aCase != null and aCase.id != null}">
+      <a class="crumb-name" th:if="${current != null or !path.isEmpty()}" th:href="@{/cases/__${aCase.id}__}"
+         th:title="${aCase.name}" th:text="${aCase.name}">Case name</a>
+      <span class="crumb-name" th:unless="${current != null or !path.isEmpty()}" th:title="${aCase.name}"
+            th:text="${aCase.name}" aria-current="page">Case name</span>
+    </li>
+    <!--/* long chains keep the first and the last two steps */-->
+    <th:block th:each="step, row : ${path}">
+      <li class="breadcrumb-item" th:if="${path.size() > 3 and row.index == 1}">…</li>
+      <li class="breadcrumb-item" th:if="${path.size() <= 3 or row.index == 0 or row.index >= path.size() - 2}"
+          th:with="label=(${row.first} ? #{argument} : #{attack}) + ' ' + ${step.id},
+                   linked=${current != null or !row.last}">
+        <a th:if="${linked}" th:href="@{/cases/__${aCase.id}__/arguments/__${step.id}__/detail}"
+           th:title="${step.predicate}" th:text="${label}">Argument 1</a>
+        <span th:unless="${linked}" th:title="${step.predicate}" th:text="${label}" aria-current="page">Argument 1</span>
+      </li>
+    </th:block>
+    <li class="breadcrumb-item active" th:if="${current != null}" th:text="${current}" aria-current="page">Edit</li>
+  </ol>
+</nav>
+
+</body>
+
+</html>

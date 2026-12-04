@@ -70,6 +70,8 @@ class CaseArgumentListTests {
 	@MockitoBean
 	private CustomOAuth2UserService oauth2UserService;
 
+	private MockHttpSession session;
+
 	@Test
 	void showsStatusOfEachArgument() throws Exception {
 		String html = render("en");
@@ -83,6 +85,20 @@ class CaseArgumentListTests {
 	void listIsTranslated() throws Exception {
 		assertThat(render("cs")).contains(">Nevyhodnocený</span>", ">Prokázaný</span>", ">Zamítnutý</span>",
 				"Útoky: 0");
+	}
+
+	@Test
+	void treePageHasBreadcrumbs() throws Exception {
+		render("en");
+		when(treeService.generateTreeForCase(5))
+			.thenReturn(new org.springframework.samples.petclinic.export.ArgumentView("Case five"));
+
+		mockMvc.perform(get("/cases/5/tree").session(session))
+			.andExpect(status().isOk())
+			.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+				.string(org.hamcrest.Matchers.containsString("href=\"/cases/5\"")))
+			.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+				.string(org.hamcrest.Matchers.containsString(">Case tree</li>")));
 	}
 
 	private String render(String language) throws Exception {
@@ -107,7 +123,7 @@ class CaseArgumentListTests {
 		TestingAuthenticationToken auth = new TestingAuthenticationToken(
 				CustomUserPrincipal.create(user, Map.of("name", "Alice")), null, List.of());
 		auth.setAuthenticated(true);
-		MockHttpSession session = new MockHttpSession();
+		session = new MockHttpSession();
 		session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
 				new SecurityContextImpl(auth));
 

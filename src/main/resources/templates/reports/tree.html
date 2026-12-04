@@ -61,11 +61,8 @@
     overflow-wrap: anywhere;
   }
 </style>
-<a th:href="@{/cases/__${case.id}__}" class="btn btn-primary">Back</a>
-<br />
-<br />
-<br />
-<h2>Case tree</h2>
+<nav th:replace="~{fragments/breadcrumbs :: trail(${case}, null, #{caseTree})}"></nav>
+<h2 th:text="#{caseTree}">Case tree</h2>
 
 <div class="tree-legend">
   <span><i class="justified"></i><span th:text="#{treeLegendJustified}">Justified</span></span>

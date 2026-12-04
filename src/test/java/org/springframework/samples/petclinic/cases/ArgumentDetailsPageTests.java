@@ -102,6 +102,27 @@ class ArgumentDetailsPageTests {
 			.andExpect(content().string(not(containsString("/cases/1/arguments/12/evaluations/30/delete"))));
 	}
 
+	@Test
+	void breadcrumbsLeadBackThroughTheAttackedArguments() throws Exception {
+		Case aCase = new Case();
+		aCase.setId(1);
+		aCase.setName("Case one");
+		Argument root = argument(10, aCase);
+		Argument attack = argument(11, aCase);
+		attack.setParentId(10);
+		aCase.addArgument(root);
+		aCase.addArgument(attack);
+		when(cases.findById(1)).thenReturn(Optional.of(aCase));
+		when(caseSecurity.checkCaseView(eq(1), any())).thenReturn(true);
+
+		mockMvc.perform(get("/cases/1/arguments/11/detail").principal(loggedIn()))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("href=\"/cases/1\"")))
+			.andExpect(content().string(containsString("href=\"/cases/1/arguments/10/detail\"")))
+			.andExpect(content().string(containsString(">Argument 10</a>")))
+			.andExpect(content().string(containsString(">Attack 11</span>")));
+	}
+
 	@AfterEach
 	void clearContext() {
 		SecurityContextHolder.clearContext();

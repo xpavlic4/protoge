@@ -95,7 +95,7 @@ class ReportPageTests {
 		mockMvc.perform(get("/reports/1").principal(auth))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString(">Report případu</h2>")))
-			.andExpect(content().string(containsString(">Zpět</a>")))
+			.andExpect(content().string(containsString(">Případy</a>")))
 			.andExpect(content().string(containsString("Žádné prokázané argumenty.")));
 	}
 

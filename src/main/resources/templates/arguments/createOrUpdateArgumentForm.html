@@ -3,6 +3,8 @@
 
 <body>
 
+  <nav th:replace="~{fragments/breadcrumbs :: trail(${case}, ${argument.id}, ${argument['new']} ? #{addArgument} : #{edit})}"></nav>
+
   <h2 th:text="#{argument}">Argument</h2>
   <form th:object="${argument}" class="form-horizontal" method="post">
     <input type="hidden" name="id" th:value="*{id}" />
@@ -24,6 +26,8 @@
       <div class="col-sm-offset-2 col-sm-10">
         <button
           class="btn btn-primary" type="submit" >OK</button>
+        <a class="btn btn-outline-secondary" th:href="${argument['new']} ? @{/cases/{c}(c=${case.id})}
+             : @{/cases/{c}/arguments/{a}/detail(c=${case.id},a=${argument.id})}" th:text="#{cancel}">Cancel</a>
       </div>
     </div>
   </form>

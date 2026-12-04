@@ -103,7 +103,7 @@ class EvaluationController {
 		aCase.addEvaluation(argumentId, evaluation);
 		this.cases.save(aCase);
 		redirectAttributes.addFlashAttribute("message", "flash.added");
-		return "redirect:/cases/{caseId}";
+		return "redirect:/cases/{caseId}/arguments/{argumentId}/detail";
 	}
 
 	@GetMapping("/cases/{caseId}/arguments/{argumentId}/evaluations/{evaluationId}/delete")
@@ -116,7 +116,7 @@ class EvaluationController {
 		aCase.deleteEvaluation(argumentId, evaluationId);
 		cases.save(aCase);
 		redirectAttributes.addFlashAttribute("message", "flash.evaluationDeleted");
-		return "redirect:/cases/" + caseId;
+		return "redirect:/cases/{caseId}/arguments/{argumentId}/detail";
 	}
 
 }

@@ -142,7 +142,7 @@ class AttackController {
 		// this.cases.save(aCase);
 		this.arguments.saveAndFlush(att);
 		redirectAttributes.addFlashAttribute("message", "flash.added");
-		return "redirect:/cases/{caseId}";
+		return "redirect:/cases/{caseId}/arguments/{argumentId}/detail";
 	}
 
 	/**

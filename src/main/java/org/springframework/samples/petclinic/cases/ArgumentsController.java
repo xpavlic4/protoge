@@ -183,7 +183,7 @@ class ArgumentsController {
 		argument.setId(argumentId);
 		this.arguments.save(argument);
 		redirectAttributes.addFlashAttribute("message", "flash.edited");
-		return "redirect:/cases/{caseId}";
+		return "redirect:/cases/{caseId}/arguments/{argumentId}/detail";
 	}
 
 }

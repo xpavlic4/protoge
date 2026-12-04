@@ -83,6 +83,9 @@ class EvaluationFormPageTests {
 			.getResponse()
 			.getContentAsString();
 
+		// cancel leads back to the argument
+		assertThat(html).contains("href=\"/cases/1/arguments/10/detail\"", ">Cancel</a>");
+
 		// exactly one dropdown per field
 		assertThat(html.split("name=\"verification_status\"", -1)).hasSize(2);
 		assertThat(html.split("name=\"intensity\"", -1)).hasSize(2);
