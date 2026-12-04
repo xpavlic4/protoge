@@ -64,6 +64,7 @@ class ReportController {
 					report.setPremise(argument.getPremise());
 					report.setPredicate(argument.getPredicate());
 					report.setVerificationStatus(status);
+					report.setDetails(argument);
 					ret.add(report);
 					break;
 				}
@@ -88,6 +89,7 @@ class ReportController {
 					report.setPremise(argument.getPremise());
 					report.setPredicate(argument.getPredicate());
 					report.setVerificationStatus(status);
+					report.setDetails(argument);
 					ret.add(report);
 					break;
 				}

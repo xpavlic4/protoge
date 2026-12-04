@@ -78,8 +78,9 @@ class ReportPageTests {
 
 		mockMvc.perform(get("/reports/1").principal(loggedIn()))
 			.andExpect(status().isOk())
-			.andExpect(content().string(containsString(">Justified</td>")))
-			.andExpect(content().string(containsString(">Defensible</td>")));
+			.andExpect(content().string(containsString(">Justified</span>")))
+			.andExpect(content().string(containsString("/cases/1/arguments/10/detail")))
+			.andExpect(content().string(containsString(">Defensible</span>")));
 	}
 
 	@Test
@@ -95,9 +96,7 @@ class ReportPageTests {
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString(">Report případu</h2>")))
 			.andExpect(content().string(containsString(">Zpět</a>")))
-			.andExpect(content().string(containsString(">Premisa</th>")))
-			.andExpect(content().string(containsString(">Stav</th>")))
-			.andExpect(content().string(containsString(">Zamítnuté a obhajitelné</h3>")));
+			.andExpect(content().string(containsString("Žádné prokázané argumenty.")));
 	}
 
 	@AfterEach

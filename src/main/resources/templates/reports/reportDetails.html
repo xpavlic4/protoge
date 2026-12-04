@@ -22,63 +22,56 @@
     </div>
 
 
-    <h3 th:text="#{arguments}">Arguments</h3>
-  
-    <table class="table table-striped">
-      <thead>
-      <tr>
-        <th th:text="#{argument}">Argument</th>
-        <th></th>
-        <th th:text="#{premise}">Premise</th>
-        <th th:text="#{status}">Status</th>
-      </tr>
-      </thead>
-      <tr th:each="arg: ${report}">
-        <td>
-            <span th:text="${arg.predicate}"></span>
-        </td>
-        <td>, <span th:text="#{because}">because</span></td>
-        <td>
-            <span th:text="${arg.premise}"></span>
-        </td>
-        <td th:text="${#messages.msg(arg.verificationStatus.name())}"></td>
+  <th:block th:replace="~{fragments/argumentList :: styles}"></th:block>
 
-       </tr>
-  
-    </table>
+  <h3><span th:text="#{arguments}">Arguments</span> (<span th:text="${#lists.size(report)}">0</span>)</h3>
+  <p th:if="${report.isEmpty()}" class="text-secondary" th:text="#{noJustifiedArguments}">No justified arguments.</p>
+  <ul class="list-group argument-rows mb-3" th:unless="${report.isEmpty()}">
+    <th:block th:each="arg, row : ${report}">
+      <li th:replace="~{::reportRow(${arg}, ${row.count})}"></li>
+    </th:block>
+  </ul>
 
-  <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
-    <span th:text="#{showOverruledAndDefensible}">Show Overruled and Defensible</span>
-  </button>
+  <th:block th:unless="${reportOverruled.isEmpty()}">
+    <button class="btn btn-primary mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#overruled"
+            aria-expanded="false" aria-controls="overruled">
+      <span th:text="#{showOverruledAndDefensible}">Show Overruled and Defensible</span>
+    </button>
 
-  <div class="collapse" id="collapseExample">
-    <div class="card card-body">
-      <h3 th:text="#{overruledAndDefensible}">Overruled and Defensible</h3>
-
-      <table class="table table-striped">
-        <thead>
-        <tr>
-          <th th:text="#{argument}">Argument</th>
-          <th></th>
-          <th th:text="#{premise}">Premise</th>
-          <th th:text="#{status}">Status</th>
-        </tr>
-        </thead>
-        <tr th:each="arg: ${reportOverruled}">
-          <td>
-            <span th:text="${arg.predicate}"></span>
-          </td>
-          <td>, <span th:text="#{because}">because</span></td>
-          <td>
-            <span th:text="${arg.premise}"></span>
-          </td>
-          <td th:text="${#messages.msg(arg.verificationStatus.name())}"></td>
-
-        </tr>
-
-      </table>
+    <div class="collapse" id="overruled">
+      <h3><span th:text="#{overruledAndDefensible}">Overruled and Defensible</span>
+        (<span th:text="${#lists.size(reportOverruled)}">0</span>)</h3>
+      <ul class="list-group argument-rows">
+        <th:block th:each="arg, row : ${reportOverruled}">
+          <li th:replace="~{::reportRow(${arg}, ${row.count})}"></li>
+        </th:block>
+      </ul>
     </div>
-  </div>
+  </th:block>
+
+  <th:block th:remove="all">
+    <li th:fragment="reportRow(arg, number)" class="list-group-item">
+      <details>
+        <summary>
+          <span class="text-secondary" th:text="${number} + '.'">1.</span>
+          <strong th:text="${arg.predicate}">Predicate</strong>,
+          <i th:text="#{because}">because</i>
+          <span th:text="${arg.premise}">Premise</span>
+        </summary>
+        <dl class="mt-2 mb-0">
+          <dt th:text="#{warrant}">Warrant</dt>
+          <dd th:text="${arg.warrant}"></dd>
+          <dt th:text="#{source}">Source</dt>
+          <dd th:text="${arg.source}"></dd>
+        </dl>
+      </details>
+      <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
+        <th:block th:replace="~{fragments/argumentList :: badge(${ {arg.verificationStatus.name()} })}"></th:block>
+        <a th:href="@{/cases/__${case.id}__/arguments/__${arg.argumentId}__/detail}" class="ms-auto"
+           th:text="#{detail}">Detail</a>
+      </div>
+    </li>
+  </th:block>
 
     <script>
     // Function to hide the success and error messages after 3 seconds
