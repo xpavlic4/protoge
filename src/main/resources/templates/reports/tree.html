@@ -6,34 +6,39 @@
 
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <style>
-  body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f8f9fa;
-    margin: 0;
-    padding: 20px;
-  }
   #chart-container {
     width: 100%;
+    max-height: 80vh;
+    overflow: auto;
     background: white;
     border-radius: 8px;
     box-shadow: 0 4px 6px rgba(0,0,0,0.05);
   }
-  .link {
+  #chart-container svg {
+    display: block;
+  }
+  #chart-container .link {
     fill: none;
     stroke: #cbd5e1;
     stroke-width: 2px;
   }
-  .node-bubble {
+  #chart-container .node-bubble {
+    fill: #3b82f6;
+    stroke: #2563eb;
     stroke-width: 1.5px;
-    rx: 15; /* Rounds the corners to create a bubble effect */
-    ry: 15;
   }
-  .node-text {
-    font-size: 13px;
-    fill: white;
+  #chart-container .justified .node-bubble {
+    fill: #dc2626;
+    stroke: #b91c1c;
+  }
+  #chart-container .node-text {
+    box-sizing: border-box;
+    padding: 10px 12px;
+    color: white;
+    font-size: 12px;
     font-weight: 500;
-    text-anchor: middle;
-    dominant-baseline: middle;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
   }
 </style>
 <a th:href="@{/cases/__${case.id}__}" class="btn btn-primary">Back</a>
@@ -45,100 +50,82 @@
 <div id="chart-container"></div>
 
 <script th:inline="javascript">
-  // Thymeleaf converts your Java ArgumentView object into a JSON literal automatically
+  // Thymeleaf converts the Java ArgumentView object into a JSON literal
   const data = /*[[${tree}]]*/ {};
-  // 1. Setup Dimensions
-  const width = 1400;
-  const height = 1800;
-  const margin = { top: 20, right: 120, bottom: 20, left: 120 };
-  const verticalSpacingPerNode = 100;
 
-  // 2. Append SVG canvas
-  const svg = d3.select("#chart-container")
-    .append("svg")
-    .attr("width", width)
-    .attr("height", height)
+  const boxWidth = 260;
+  const columnStep = boxWidth + 80;
+  const siblingGap = 16;
+  const branchGap = 40;
+  const margin = 20;
+
+  const container = document.getElementById("chart-container");
+  const svg = d3.select(container).append("svg");
+  const canvas = svg.append("g");
+  const linkLayer = canvas.append("g");
+  const root = d3.hierarchy(data);
+
+  const nodes = canvas.selectAll(".node")
+    .data(root.descendants())
+    .enter()
     .append("g")
-    .attr("transform", `translate(${margin.left},${margin.top})`);
+    .attr("class", d => d.data.justified ? "node justified" : "node");
+  const rects = nodes.append("rect")
+    .attr("class", "node-bubble")
+    .attr("width", boxWidth)
+    .attr("rx", 15);
+  const objects = nodes.append("foreignObject")
+    .attr("width", boxWidth)
+    .attr("height", 1);
+  const texts = objects.append("xhtml:div")
+    .attr("class", "node-text")
+    .text(d => d.data.name);
 
-  // 3. Fetch Data from your Spring Boot Endpoint
-  // Replace with your real API URL, e.g., '/api/diagram/tree'
+  // Measure only after web fonts have loaded, otherwise the box heights are wrong.
+  // Forcing a layout first makes the browser request the fonts the text needs.
+  container.getBoundingClientRect();
+  texts.node().getBoundingClientRect();
+  document.fonts.ready.then(() => {
+    // Each box is as tall as its text ("height" is already used by d3.hierarchy)
+    texts.each(function (d) {
+      d.boxHeight = Math.ceil(this.offsetHeight);
+    });
+    for (const selection of [rects, objects]) {
+      selection
+        .attr("x", -boxWidth / 2)
+        .attr("y", d => -d.boxHeight / 2)
+        .attr("height", d => d.boxHeight);
+    }
 
-    const root = d3.hierarchy(data);
-    // 4. Convert raw data into a D3 hierarchy hierarchy
+    // The tree grows to the right: d.x is vertical, d.y is horizontal.
+    // With a node size of 1, separation is measured in pixels.
+    d3.tree()
+      .nodeSize([1, columnStep])
+      .separation((a, b) => (a.boxHeight + b.boxHeight) / 2 + (a.parent === b.parent ? siblingGap : branchGap))
+      (root);
 
-    const totalNodes = root.descendants().length;
-    const dynamicHeight = (totalNodes * verticalSpacingPerNode) + margin.top + margin.bottom;
-    svg.attr("height", dynamicHeight);
-
-    // 5. Declare tree layout and compute node dimensions
-    const treeLayout = d3.tree()
-      .size([dynamicHeight - margin.top - margin.bottom, width - margin.left - margin.right])
-      // Add this separation logic below:
-      .separation((a, b) => {
-        // Increases the vertical spacing factor between sibling nodes.
-        // Default is 1. Try 1.5 or 2.0 to expand the gaps.
-        return a.parent === b.parent ? 1.5 : 2;
-      });
-    treeLayout(root);
-
-    // 6. Draw the Links (The connecting lines)
-    svg.selectAll(".link")
+    linkLayer.selectAll(".link")
       .data(root.links())
       .enter()
       .append("path")
       .attr("class", "link")
-      // Generates smooth, organic Bezier curves horizontally
       .attr("d", d3.linkHorizontal()
         .x(d => d.y)
         .y(d => d.x)
       );
+    nodes.attr("transform", d => `translate(${d.y},${d.x})`);
 
-    // 7. Create a Group Container for each Node
-    const nodes = svg.selectAll(".node")
-      .data(root.descendants())
-      .enter()
-      .append("g")
-      .attr("transform", d => `translate(${d.y},${d.x})`);
+    // Size the SVG to fit every box
+    const minY = d3.min(root.descendants(), d => d.x - d.boxHeight / 2);
+    const maxY = d3.max(root.descendants(), d => d.x + d.boxHeight / 2);
+    const maxX = d3.max(root.descendants(), d => d.y) + boxWidth / 2;
+    svg.attr("width", maxX + boxWidth / 2 + 2 * margin)
+      .attr("height", maxY - minY + 2 * margin);
+    canvas.attr("transform", `translate(${boxWidth / 2 + margin},${margin - minY})`);
 
-    // Bubble Configuration parameters
-    const bubbleWidth = 180;
-    const bubbleHeight = 80;
-
-    // 8. Append the "Bubble" Shape (Rectangles with rounded corners)
-    nodes.append("rect")
-      .attr("class", "node-bubble")
-      .attr("x", -bubbleWidth / 2)
-      .attr("y", -bubbleHeight / 2)
-      .attr("width", bubbleWidth)
-      .attr("height", bubbleHeight)
-      .attr("fill", d => d.data.justified ? "#dc2626" : "#3b82f6")
-      .attr("stroke", d => d.data.justified ? "#b91c1c" : "#2563eb");
-
-  // 4. Append the foreignObject container over the rectangle
-  nodes.append("foreignObject")
-    .attr("x", -bubbleWidth / 2)
-    .attr("y", -bubbleHeight / 2)
-    .attr("width", bubbleWidth)
-    .attr("height", bubbleHeight)
-    .append("xhtml:div")
-    // Use standard CSS styles to enforce wrapping and perfect vertical centering
-    .style("width", `${bubbleWidth}px`)
-    .style("height", `${bubbleHeight}px`)
-    .style("display", "flex")
-    .style("align-items", "center")       /* Vertically centers the text block */
-    .style("justify-content", "center")   /* Horizontally centers the text block */
-    .style("text-align", "center")
-    .style("color", "white")              /* Matches your text color choice */
-    .style("font-size", "12px")
-    .style("line-height", "1.4")          /* Adds breathing room between sentences */
-    .style("font-weight", "500")
-    .style("padding", "0 12px")           /* Prevents text from hitting the capsule walls */
-    .style("box-sizing", "border-box")
-    .style("overflow", "hidden")          /* Failsafe to hide overflow text if a sentence is massive */
-    .style("word-break", "break-word")    /* Standard word wrap strategy */
-    .text(d => d.data.name);
-
- </script>
+    // Start with the root in view
+    container.scrollTop = margin - minY + root.x - container.clientHeight / 2;
+  });
+</script>
 </body>
 </html>
