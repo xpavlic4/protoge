@@ -77,6 +77,8 @@ class ArgumentDetailsPageTests {
 		Argument level3 = argument(13, aCase);
 		Evaluation evaluation = new Evaluation();
 		evaluation.setId(30);
+		evaluation.setVerification_status(VerificationStatus.DEFENSIBLE);
+		evaluation.setIntensity(IntensityType.HIGH);
 		level3.addEvaluation(evaluation);
 		argument.getAttacks().add(level1);
 		level1.getAttacks().add(level2);
@@ -95,6 +97,8 @@ class ArgumentDetailsPageTests {
 			.andExpect(content().string(containsString("/cases/1/arguments/13/rebutting/new")))
 			.andExpect(content().string(containsString("data-status=\"NONE\"")))
 			.andExpect(content().string(containsString("id=\"argument-filter\"")))
+			.andExpect(content().string(containsString(">Defensible</span>")))
+			.andExpect(content().string(containsString(">High</td>")))
 			.andExpect(content().string(not(containsString("/cases/1/arguments/12/evaluations/30/delete"))));
 	}
 

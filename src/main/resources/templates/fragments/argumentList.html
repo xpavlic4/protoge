@@ -56,6 +56,33 @@
   </script>
 </th:block>
 
+<!--/* Evaluations of one argument; deletable adds the delete buttons. */-->
+<table th:fragment="evaluationTable(evaluations, argumentId, deletable)"
+       class="table table-sm table-bordered align-middle w-auto mb-0 evaluations">
+  <thead class="table-light">
+  <tr>
+    <th class="px-3" th:text="#{status}">Status</th>
+    <th class="px-3" th:text="#{intensity}">Intensity</th>
+    <th th:if="${deletable}"></th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:each="ev : ${evaluations}">
+    <td class="px-3">
+      <span th:if="${ev.verification_status != null}" class="badge"
+            th:classappend="${ev.verification_status.name() == 'JUSTIFIED'} ? 'text-bg-danger' : 'text-bg-secondary'"
+            th:text="${#messages.msg(ev.verification_status.name())}">Justified</span>
+      <span th:if="${ev.verification_status == null}">–</span>
+    </td>
+    <td class="px-3" th:text="${ev.intensity != null} ? ${#messages.msg(ev.intensity.name())} : '–'">Medium</td>
+    <td th:if="${deletable}" class="px-2">
+      <a th:href="@{/cases/__${case.id}__/arguments/__${argumentId}__/evaluations/__${ev.id}__/delete}"
+         class="btn btn-outline-danger btn-sm mt-0" th:text="#{delete}">Delete</a>
+    </td>
+  </tr>
+  </tbody>
+</table>
+
 <!--/* An attack with its actions; its own attacks are listed inside, to any depth. */-->
 <li th:fragment="attackRow(arg, number)" class="list-group-item"
     th:with="statuses=${arg.evaluations.?[verification_status != null].![verification_status.name()]}"
@@ -74,11 +101,8 @@
       <dd th:text="${arg.source?.name}"></dd>
       <th:block th:unless="${arg.evaluations.isEmpty()}">
         <dt th:text="#{evaluations}">Evaluations</dt>
-        <dd th:each="ev : ${arg.evaluations}" class="d-flex flex-wrap align-items-center gap-2">
-          <span><span th:text="#{intensity}">Intensity:</span> <span th:text="${ev?.intensity}"></span></span>
-          <span><span th:text="#{status}">Status:</span> <span th:text="${ev?.verification_status}"></span></span>
-          <th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${arg.id}__/evaluations/__${ev.id}__/delete}"
-                                                class="btn btn-danger btn-sm" th:text="#{delete}">Delete</a></th:block>
+        <dd>
+          <table th:replace="~{fragments/argumentList :: evaluationTable(${arg.evaluations}, ${arg.id}, ${canContribute})}"></table>
         </dd>
       </th:block>
     </dl>

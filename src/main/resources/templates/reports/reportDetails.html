@@ -41,7 +41,7 @@
         <td>
             <span th:text="${arg.premise}"></span>
         </td>
-        <td th:text="${arg?.verificationStatus}"></td>
+        <td th:text="${#messages.msg(arg.verificationStatus.name())}"></td>
 
        </tr>
   
@@ -72,7 +72,7 @@
           <td>
             <span th:text="${arg.premise}"></span>
           </td>
-          <td th:text="${arg?.verificationStatus}"></td>
+          <td th:text="${#messages.msg(arg.verificationStatus.name())}"></td>
 
         </tr>
 

@@ -35,8 +35,8 @@
           -->
       <!--<input
         th:replace="~{fragments/inputField :: input ('Description', 'description', 'text')}" />-->
-      <input th:replace="~{fragments/selectField :: select (#{status}, 'verification_status', ${verificationTypes})}" />
-      <input th:replace="~{fragments/selectField :: select (#{intensity}, 'intensity', ${intensityTypes})}" />
+      <input th:replace="~{fragments/selectField :: enumSelect (#{status}, 'verification_status', ${verificationTypes})}" />
+      <input th:replace="~{fragments/selectField :: enumSelect (#{intensity}, 'intensity', ${intensityTypes})}" />
     </div>
 
     <div class="form-group">
@@ -48,21 +48,14 @@
     </div>
   </form>
 
-  <br />
-  <b th:text="#{pastEvaluations}">Past evaluations</b>
-  <table class="table table-striped">
-    <tr>
-      <!--<th>Date</th>-->
-      <th th:text="#{status}">Status</th>
-      <th th:text="#{intensity}">Intensity</th>
-    </tr>
-    <tr th:if="${!evaluation['new']}" th:each="ev : ${argument.evaluations}">
-      <!--<td th:text="${#temporals.format(attack.date, 'yyyy-MM-dd')}"></td>-->
-      <td th:text=" ${ev.verification_status}"></td>
-      <td th:text=" ${ev.intensity}"></td>
-      -->
-    </tr>
-  </table>
+  <!--/* the new, unsaved evaluation is in the collection too; it has no id */-->
+  <th:block th:with="past=${argument.evaluations.?[id != null]}">
+    <th:block th:unless="${past.isEmpty()}">
+      <br />
+      <b th:text="#{pastEvaluations}">Past evaluations</b>
+      <table th:replace="~{fragments/argumentList :: evaluationTable(${past}, ${argument.id}, false)}"></table>
+    </th:block>
+  </th:block>
 
 </body>
 </html>

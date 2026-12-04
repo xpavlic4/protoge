@@ -88,16 +88,10 @@
   <tr>
     <td th:text="#{evaluations}">Evaluations</td>
     <td>
-      <table class="table table-condensed">
-        <tr th:each="ev : ${argument.evaluations}">
-          <td th:text="#{intensity}">Intensity:</td>
-          <td th:text="${ev?.intensity}"></td>
-          <td th:text="#{status}">Status:</td>
-          <td th:text="${ev?.verification_status}"></td>
-          <td><th:block th:if="${canContribute}"><a th:href="@{/cases/__${case.id}__/arguments/__${argument.id}__/evaluations/__${ev.id}__/delete}"
-                 class="btn btn-danger" th:text="#{delete}">Delete</a></th:block></td>
-        </tr>
-      </table>
+      <span th:if="${argument.evaluations.isEmpty()}" class="badge text-bg-light border" th:text="#{notEvaluated}">Not evaluated</span>
+      <th:block th:unless="${argument.evaluations.isEmpty()}">
+        <table th:replace="~{fragments/argumentList :: evaluationTable(${argument.evaluations}, ${argument.id}, ${canContribute})}"></table>
+      </th:block>
     </td>
   </tr>
 </table>
