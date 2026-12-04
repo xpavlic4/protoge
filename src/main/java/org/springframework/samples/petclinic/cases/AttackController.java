@@ -48,6 +48,11 @@ class AttackController {
 		dataBinder.setDisallowedFields(BindingRules.disallowed("id", "*.id"));
 	}
 
+	@InitBinder("attack")
+	public void initAttackValidator(WebDataBinder dataBinder) {
+		dataBinder.setValidator(new ArgumentValidator());
+	}
+
 	/**
 	 * Called before each and every @RequestMapping annotated method. 2 goals: - Make sure
 	 * we always have fresh data - Since we do not use the session scope, make sure that
@@ -118,8 +123,8 @@ class AttackController {
 	@PreAuthorize("@caseSecurity.checkCaseAccess(#caseId, authentication)")
 	@Transactional
 	public String processNewVisitForm(@AuthenticationPrincipal CustomUserPrincipal principal,
-			@PathVariable(name = "argumentId") Integer argumentId, @Valid Argument attack, BindingResult result,
-			RedirectAttributes redirectAttributes, @PathVariable("caseId") int caseId) {
+			@PathVariable(name = "argumentId") Integer argumentId, @Valid @ModelAttribute("attack") Argument attack,
+			BindingResult result, RedirectAttributes redirectAttributes, @PathVariable("caseId") int caseId) {
 		if (result.hasErrors()) {
 			return "arguments/createOrUpdateAttackForm";
 		}

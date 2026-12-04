@@ -110,6 +110,27 @@ class ArgumentFormPagesTests {
 		verify(arguments, never()).save(any());
 	}
 
+	@Test
+	void emptyAttackShowsTheFormAgainAndSavesNothing() throws Exception {
+		givenCaseWithArgument();
+
+		for (String type : new String[] { "rebutting", "undercutting", "undermining" }) {
+			mockMvc
+				.perform(post("/cases/1/arguments/10/" + type + "/new").param("predicate", " ")
+					.param("premise", "typed premise")
+					.principal(loggedIn()))
+				.andExpect(status().isOk())
+				.andExpect(view().name("arguments/createOrUpdateAttackForm"))
+				.andExpect(model().attributeHasFieldErrors("attack", "predicate"))
+				.andExpect(content().string(containsString("is required")))
+				// what was typed stays, and the attacked argument is shown unchanged
+				.andExpect(content().string(containsString("typed premise</textarea>")))
+				.andExpect(content().string(containsString("<td>predicate 10</td>")));
+		}
+
+		verify(arguments, never()).saveAndFlush(any());
+	}
+
 	private void givenCaseWithArgument() {
 		Case aCase = new Case();
 		aCase.setId(1);
