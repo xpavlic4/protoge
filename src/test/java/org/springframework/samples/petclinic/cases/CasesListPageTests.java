@@ -160,6 +160,28 @@ class CasesListPageTests {
 			.andExpect(content().string(containsString("in the role: Defendant")));
 	}
 
+	@Test
+	void adminSeesCasesOfOtherUsersWithoutARoleBadge() throws Exception {
+		User admin = new User();
+		admin.setId(2L);
+		admin.setName("Root");
+		admin.setEmail("root@example.com");
+		admin.setLanguage("en");
+		admin.setAdmin(true);
+		TestingAuthenticationToken auth = new TestingAuthenticationToken(
+				CustomUserPrincipal.create(admin, Map.of("name", "Root")), null, List.of());
+		auth.setAuthenticated(true);
+		session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+				new SecurityContextImpl(auth));
+		when(cases.searchByName(anyString(), any(Pageable.class)))
+			.thenReturn(new PageImpl<>(List.of(named(8, "Other case"))));
+
+		mockMvc.perform(get("/cases").session(session))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("href=\"/cases/8\"")))
+			.andExpect(content().string(not(containsString("class=\"badge"))));
+	}
+
 	private static Case named(int id, String name) {
 		Case c = new Case();
 		c.setId(id);

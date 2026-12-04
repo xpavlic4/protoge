@@ -18,7 +18,7 @@ class BindingRulesTests {
 
 	@Test
 	void argumentAndCaseBindersOfArgumentsController() {
-		ArgumentsController controller = new ArgumentsController(null, null);
+		ArgumentsController controller = new ArgumentsController(null, null, null);
 		Argument argument = argument();
 		WebDataBinder argumentBinder = new WebDataBinder(argument, "argument");
 		controller.initPetBinder(argumentBinder);

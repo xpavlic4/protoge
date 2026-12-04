@@ -17,7 +17,7 @@ public class TreeDataController {
 	}
 
 	@GetMapping("/tree/{caseId}")
-	@PreAuthorize("@caseSecurity.checkCaseAccess(#caseId, authentication)")
+	@PreAuthorize("@caseSecurity.checkCaseView(#caseId, authentication)")
 	public ArgumentView getTreeData(@PathVariable int caseId) {
 		return treeService.generateTreeForCase(caseId); // Returns raw JSON
 	}

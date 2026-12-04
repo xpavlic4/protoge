@@ -72,6 +72,10 @@ public interface CaseRepository extends JpaRepository<Case, Integer> {
 			+ "(SELECT r FROM CaseRole r WHERE r.aCase = c AND r.user.id = :userId)")
 	Page<Case> searchByNameAndMember(String name, Long userId, Pageable pageable);
 
+	/** Like {@link #searchByNameAndMember} but over all cases, for admins. */
+	@Query("SELECT c FROM Case c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')) ESCAPE '\\'")
+	Page<Case> searchByName(String name, Pageable pageable);
+
 	/**
 	 * Like {@link #searchByNameAndMember} but only cases where the user has the given
 	 * role.

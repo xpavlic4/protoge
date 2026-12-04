@@ -2,6 +2,8 @@ package org.springframework.samples.petclinic.cases;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -17,7 +19,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.samples.petclinic.config.CaseSecurity;
+import org.springframework.samples.petclinic.config.SecurityConfig;
+import org.springframework.samples.petclinic.system.CustomOAuth2UserService;
 import org.springframework.samples.petclinic.system.CustomUserPrincipal;
+import org.springframework.samples.petclinic.system.LoginAuditService;
 import org.springframework.samples.petclinic.system.User;
 import org.springframework.samples.petclinic.system.UserLocaleResolver;
 import org.springframework.samples.petclinic.system.UserRepository;
@@ -28,11 +34,11 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * Renders the argument detail page. Access checks are covered elsewhere; security filters
- * are off here.
+ * are off here and the case check is mocked.
  */
 @WebMvcTest(ArgumentsController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(UserLocaleResolver.class)
+@Import({ SecurityConfig.class, UserLocaleResolver.class })
 class ArgumentDetailsPageTests {
 
 	@Autowired
@@ -46,6 +52,18 @@ class ArgumentDetailsPageTests {
 
 	@MockitoBean
 	private UserRepository users;
+
+	@MockitoBean
+	private CaseRoleRepository caseRoles;
+
+	@MockitoBean(name = "caseSecurity")
+	private CaseSecurity caseSecurity;
+
+	@MockitoBean
+	private LoginAuditService loginAuditService;
+
+	@MockitoBean
+	private CustomOAuth2UserService oauth2UserService;
 
 	@Test
 	void evaluationDeleteLinkOfDeepestAttackPointsAtThatAttack() throws Exception {
@@ -65,8 +83,11 @@ class ArgumentDetailsPageTests {
 		level2.getAttacks().add(level3);
 		aCase.addArgument(argument);
 		when(cases.findById(1)).thenReturn(Optional.of(aCase));
+		when(caseRoles.findByCaseIdAndUserId(1, 1L)).thenReturn(Optional.of(new CaseRole()));
 		when(cases.findArgumentTypes()).thenReturn(List.of());
 		when(cases.findASourceTypes()).thenReturn(List.of());
+
+		when(caseSecurity.checkCaseView(eq(1), any())).thenReturn(true);
 
 		mockMvc.perform(get("/cases/1/arguments/10/detail").principal(loggedIn()))
 			.andExpect(status().isOk())

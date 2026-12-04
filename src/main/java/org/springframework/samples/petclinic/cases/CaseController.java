@@ -125,7 +125,7 @@ class CaseController {
 	}
 
 	@GetMapping("/cases/{caseId}/export")
-	@PreAuthorize("@caseSecurity.checkCaseAccess(#caseId, authentication)")
+	@PreAuthorize("@caseSecurity.checkCaseView(#caseId, authentication)")
 	public void exportExcel(HttpServletResponse response, @Valid Case aCase, @PathVariable("caseId") int caseId)
 			throws IOException {
 		response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -166,7 +166,7 @@ class CaseController {
 	}
 
 	@GetMapping("/cases/{caseId}/tree")
-	@PreAuthorize("@caseSecurity.checkCaseAccess(#caseId, authentication)")
+	@PreAuthorize("@caseSecurity.checkCaseView(#caseId, authentication)")
 	public String viewDashboard(Model model, @Valid Case aCase, @PathVariable("caseId") int caseId) {
 		ArgumentView treeData = treeService.generateTreeForCase(aCase.getId());
 		model.addAttribute("tree", treeData);
@@ -228,9 +228,10 @@ class CaseController {
 	 * @return a ModelMap with the model attributes for the view
 	 */
 	// Dynamically passes the ID and Google Principal email to your custom bean
-	@PreAuthorize("@caseSecurity.checkCaseAccess(#caseId, authentication)")
+	@PreAuthorize("@caseSecurity.checkCaseView(#caseId, authentication)")
 	@GetMapping("/cases/{caseId}")
-	public ModelAndView showCase(@PathVariable("caseId") int caseId) {
+	public ModelAndView showCase(@PathVariable("caseId") int caseId,
+			@AuthenticationPrincipal CustomUserPrincipal principal) {
 		ModelAndView mav = new ModelAndView("cases/caseDetails");
 		Optional<Case> optionalCase = this.cases.findById(caseId);
 		Case aCase = optionalCase.orElseThrow(() -> new IllegalArgumentException(
@@ -240,6 +241,9 @@ class CaseController {
 		rootAruments.sort(Comparator.comparingInt(a -> a.getEvaluations().size()));
 		mav.addObject("rootAruments", rootAruments);
 		mav.addObject("caseRoles", caseRoleRepository.findByCaseId(caseId));
+		// an admin without a role in the case may only read it
+		mav.addObject("canContribute",
+				caseRoleRepository.findByCaseIdAndUserId(caseId, principal.getUser().getId()).isPresent());
 
 		return mav;
 	}
@@ -262,7 +266,7 @@ class CaseController {
 		// only the three known roles are accepted as a filter
 		String roleFilter = role != null && ROLE_FILTERS.contains(role) ? role : null;
 		Long userId = principal.getUser().getId();
-		Page<Case> casesResult = findPaginatedCases(page, aCase.getName(), userId, roleFilter);
+		Page<Case> casesResult = findPaginatedCases(page, aCase.getName(), principal.getUser(), roleFilter);
 		model.addAttribute("query", aCase.getName());
 		model.addAttribute("roleFilter", roleFilter);
 		model.addAttribute("pagerParams", pagerParams(aCase.getName(), roleFilter));
@@ -306,13 +310,16 @@ class CaseController {
 		return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
 	}
 
-	private Page<Case> findPaginatedCases(int page, String name, Long userId, String role) {
+	private Page<Case> findPaginatedCases(int page, String name, User user, String role) {
 		int pageSize = 10;
 		Pageable pageable = PageRequest.of(page - 1, pageSize);
 		if (role != null) {
-			return cases.searchByNameAndMemberRole(escapeLike(name), userId, role, pageable);
+			return cases.searchByNameAndMemberRole(escapeLike(name), user.getId(), role, pageable);
 		}
-		return cases.searchByNameAndMember(escapeLike(name), userId, pageable);
+		if (user.isAdmin()) {
+			return cases.searchByName(escapeLike(name), pageable);
+		}
+		return cases.searchByNameAndMember(escapeLike(name), user.getId(), pageable);
 	}
 
 }

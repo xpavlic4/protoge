@@ -69,6 +69,28 @@ class CaseSecurityTests {
 		assertThat(security.checkCaseAccess(1, auth)).isFalse();
 	}
 
+	@Test
+	void adminWithoutRoleMayViewButNotChange() {
+		User admin = new User();
+		admin.setId(7L);
+		admin.setAdmin(true);
+		when(repo.findByCaseIdAndUserId(1, 7L)).thenReturn(Optional.empty());
+		Authentication auth = auth(admin);
+
+		assertThat(security.checkCaseView(1, auth)).isTrue();
+		assertThat(security.checkCaseAccess(1, auth)).isFalse();
+		assertThat(security.checkCaseOwner(1, auth)).isFalse();
+	}
+
+	@Test
+	void userWithoutRoleMayNotView() {
+		User user = new User();
+		user.setId(9L);
+		when(repo.findByCaseIdAndUserId(1, 9L)).thenReturn(Optional.empty());
+
+		assertThat(security.checkCaseView(1, auth(user))).isFalse();
+	}
+
 	private Authentication authWithRole(String roleName) {
 		User user = new User();
 		user.setId(2L);

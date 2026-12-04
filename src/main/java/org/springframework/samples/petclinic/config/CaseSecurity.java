@@ -33,6 +33,20 @@ public class CaseSecurity {
 		return roleOf(caseId, authentication) != null;
 	}
 
+	/**
+	 * True when the user may read the case: any role in it, or an admin. Use only for
+	 * read-only handlers; changes need {@link #checkCaseAccess} or
+	 * {@link #checkCaseOwner}.
+	 */
+	public boolean checkCaseView(Integer caseId, Authentication authentication) {
+		return isAdmin(authentication) || checkCaseAccess(caseId, authentication);
+	}
+
+	private static boolean isAdmin(Authentication authentication) {
+		return userIdOf(authentication) != null
+				&& ((CustomUserPrincipal) authentication.getPrincipal()).getUser().isAdmin();
+	}
+
 	private String roleOf(Integer caseId, Authentication authentication) {
 		Long userId = userIdOf(authentication);
 		if (userId == null) {

@@ -50,7 +50,7 @@
       <a th:href="@{/cases/__${case.id}__}" th:text="${case.name}"/>
     </td>
     <td>
-      <span class="badge"
+      <span class="badge" th:if="${roleByCase[case.id] != null}"
             th:classappend="${roleByCase[case.id] == 'ROLE_JUDGE'} ? 'text-bg-dark' : (${roleByCase[case.id] == 'ROLE_PLAINTIFF'} ? 'text-bg-primary' : 'text-bg-secondary')"
             th:text="#{${'role.' + roleByCase[case.id]}}">Judge</span>
     </td>

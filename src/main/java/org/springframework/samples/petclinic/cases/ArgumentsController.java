@@ -48,7 +48,10 @@ class ArgumentsController {
 
 	private final ArgumentRepository arguments;
 
-	public ArgumentsController(CaseRepository cases, ArgumentRepository arguments) {
+	private final CaseRoleRepository caseRoles;
+
+	public ArgumentsController(CaseRepository cases, ArgumentRepository arguments, CaseRoleRepository caseRoles) {
+		this.caseRoles = caseRoles;
 		this.cases = cases;
 		this.arguments = arguments;
 	}
@@ -142,8 +145,11 @@ class ArgumentsController {
 	}
 
 	@GetMapping("/arguments/{argumentId}/detail")
-	@PreAuthorize("@caseSecurity.checkCaseAccess(#caseId, authentication)")
-	public String initDetailForm(@PathVariable("caseId") int caseId) {
+	@PreAuthorize("@caseSecurity.checkCaseView(#caseId, authentication)")
+	public String initDetailForm(@PathVariable("caseId") int caseId,
+			@AuthenticationPrincipal CustomUserPrincipal principal, ModelMap model) {
+		model.addAttribute("canContribute",
+				caseRoles.findByCaseIdAndUserId(caseId, principal.getUser().getId()).isPresent());
 		return VIEWS_ARGUMENTS_DETAIL;
 	}
 

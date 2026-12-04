@@ -102,6 +102,22 @@ class CaseDeleteButtonTests {
 		verify(cases, never()).deleteWithContents(any());
 	}
 
+	@Test
+	void adminWithoutRoleReadsTheCaseButCannotChangeIt() throws Exception {
+		givenCaseCreatedBy(1L);
+		User admin = user(3L);
+		admin.setAdmin(true);
+
+		mockMvc.perform(get("/cases/5").session(loggedIn(admin)))
+			.andExpect(status().isOk())
+			.andExpect(content().string(not(containsString("delete-case-form"))))
+			.andExpect(content().string(not(containsString("arguments/new"))));
+		mockMvc.perform(get("/cases/5/edit").session(loggedIn(admin))).andExpect(status().isForbidden());
+		mockMvc.perform(post("/cases/5/delete").session(loggedIn(admin))).andExpect(status().isForbidden());
+
+		verify(cases, never()).deleteWithContents(any());
+	}
+
 	private void givenCaseCreatedBy(long userId) {
 		Case aCase = new Case();
 		aCase.setId(5);
@@ -128,8 +144,12 @@ class CaseDeleteButtonTests {
 	}
 
 	private static MockHttpSession loggedIn(long id) {
+		return loggedIn(user(id));
+	}
+
+	private static MockHttpSession loggedIn(User user) {
 		TestingAuthenticationToken auth = new TestingAuthenticationToken(
-				CustomUserPrincipal.create(user(id), Map.of("name", "User")), null, List.of());
+				CustomUserPrincipal.create(user, Map.of("name", "User")), null, List.of());
 		auth.setAuthenticated(true);
 		MockHttpSession session = new MockHttpSession();
 		session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,

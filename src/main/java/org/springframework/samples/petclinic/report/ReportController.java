@@ -103,7 +103,7 @@ class ReportController {
 	 * @return a ModelMap with the model attributes for the view
 	 */
 	@GetMapping("/reports/{caseId}")
-	@PreAuthorize("@caseSecurity.checkCaseAccess(#caseId, authentication)")
+	@PreAuthorize("@caseSecurity.checkCaseView(#caseId, authentication)")
 	public ModelAndView showOwner(@PathVariable("caseId") int caseId) {
 		ModelAndView mav = new ModelAndView("reports/reportDetails");
 		Optional<Case> optionalOwner = this.cases.findById(caseId);
