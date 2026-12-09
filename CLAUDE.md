@@ -47,4 +47,4 @@ docker compose up postgres                  # start the database
 
 **UI / i18n** — Thymeleaf templates in `src/main/resources/templates` using `fragments/layout.html`. Messages in `messages/messages*.properties` (default, `en`, `cs`); keep keys in sync across all three. The user's language is stored on `users.language` and applied by `UserLocaleResolver`; users change it on the `/settings` page (`SettingsController`).
 
-**Deployment** — `Dockerfile` (multi-stage Maven build), `docker-compose.yml`, `k8s/`. Actuator health probes are exposed with the DB health check disabled (deployed on AWS Lightsail).
+**Deployment** — `Dockerfile` (multi-stage Maven build), `docker-compose.yml`, `k8s/`. Actuator health probes are exposed with the DB health check disabled (deployed on AWS Lightsail). Production: https://protoge.cz (health: `/actuator/health`; every other page requires Google login). Deploy by pushing the `xpavlic4/checklist` image to Docker Hub.
