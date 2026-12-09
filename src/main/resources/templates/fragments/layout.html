@@ -87,8 +87,10 @@
             <span>Logout</span>
           </li>
           <li class="nav-item d-flex align-items-center ms-3">
-            <span class="navbar-text text-light">
+            <span class="navbar-text text-light d-flex flex-column lh-sm">
               <strong th:text="${#authentication.principal.attributes['name']}">User</strong>
+              <small class="app-version text-light opacity-75" style="font-size: 0.7em;" th:if="${appVersion}"
+                th:text="'v' + ${appVersion}">v1.0</small>
             </span>
           </li>
         </ul>
@@ -105,7 +107,6 @@
       <div class="container">
         <div class="row">
           <div class="col-12 text-center">
-
           </div>
         </div>
       </div>
