@@ -69,6 +69,13 @@
   <span><i></i><span th:text="#{treeLegendOther}">Not justified or not yet evaluated</span></span>
 </div>
 
+<div class="btn-group mb-3" role="group" th:aria-label="#{treeLayout}" aria-label="Layout">
+  <input type="radio" class="btn-check" name="tree-layout" id="layout-vertical" value="vertical" autocomplete="off" checked>
+  <label class="btn btn-outline-primary" for="layout-vertical" th:text="#{treeLayoutVertical}">Top to bottom</label>
+  <input type="radio" class="btn-check" name="tree-layout" id="layout-horizontal" value="horizontal" autocomplete="off">
+  <label class="btn btn-outline-primary" for="layout-horizontal" th:text="#{treeLayoutHorizontal}">Left to right</label>
+</div>
+
 <div id="chart-container"></div>
 
 <script th:inline="javascript">
@@ -76,10 +83,12 @@
   const data = /*[[${tree}]]*/ {};
 
   const boxWidth = 320;
-  const columnStep = boxWidth + 80;
+  const indent = 48;
   const siblingGap = 16;
   const branchGap = 40;
   const margin = 20;
+  const columnStep = boxWidth + 80;
+  const layoutKey = "treeLayout";
 
   const container = document.getElementById("chart-container");
   const svg = d3.select(container).append("svg");
@@ -113,41 +122,92 @@
       d.boxHeight = Math.ceil(this.offsetHeight);
     });
     for (const selection of [rects, objects]) {
-      selection
-        .attr("x", -boxWidth / 2)
-        .attr("y", d => -d.boxHeight / 2)
-        .attr("height", d => d.boxHeight);
+      selection.attr("height", d => d.boxHeight);
     }
 
-    // The tree grows to the right: d.x is vertical, d.y is horizontal.
-    // With a node size of 1, separation is measured in pixels.
+    const radios = document.querySelectorAll("input[name=tree-layout]");
+    // The choice is remembered per browser; storage may be unavailable
+    try {
+      if (localStorage.getItem(layoutKey) === "horizontal") {
+        document.getElementById("layout-horizontal").checked = true;
+      }
+    } catch (e) {
+    }
+    for (const radio of radios) {
+      radio.addEventListener("change", () => {
+        try {
+          localStorage.setItem(layoutKey, radio.value);
+        } catch (e) {
+        }
+        render(radio.value);
+      });
+    }
+    render(document.querySelector("input[name=tree-layout]:checked").value);
+  });
+
+  // Both layouts set d.px / d.py, the top-left corner of each box
+  function render(layout) {
+    const size = layout === "horizontal" ? placeLeftToRight() : placeTopToBottom();
+    linkLayer.selectAll(".link")
+      .data(root.links())
+      .join("path")
+      .attr("class", "link")
+      .attr("d", size.link);
+    nodes.attr("transform", d => `translate(${d.px},${d.py})`);
+    svg.attr("width", size.width).attr("height", size.height);
+    container.scrollLeft = 0;
+    container.scrollTop = size.scrollTop;
+  }
+
+  // Every level is indented relative to its parent and every node sits on its own line
+  function placeTopToBottom() {
+    let top = margin;
+    let previousDepth = 0;
+    root.eachBefore(d => {
+      if (d.depth < previousDepth) {
+        top += branchGap - siblingGap;
+      }
+      d.px = margin + d.depth * indent;
+      d.py = top;
+      top += d.boxHeight + siblingGap;
+      previousDepth = d.depth;
+    });
+    return {
+      width: d3.max(root.descendants(), d => d.px) + boxWidth + margin,
+      height: top - siblingGap + margin,
+      scrollTop: 0,
+      // Connector: down from the parent's left side, then right to the child
+      link: d => {
+        const x = d.source.px + indent / 2;
+        const y = d.target.py + d.target.boxHeight / 2;
+        return `M${x},${d.source.py + d.source.boxHeight}V${y}H${d.target.px}`;
+      }
+    };
+  }
+
+  // Every level is a column to the right of the previous one
+  function placeLeftToRight() {
+    // d.x is vertical, d.y is horizontal. With a node size of 1, separation is measured in pixels.
     d3.tree()
       .nodeSize([1, columnStep])
       .separation((a, b) => (a.boxHeight + b.boxHeight) / 2 + (a.parent === b.parent ? siblingGap : branchGap))
       (root);
-
-    linkLayer.selectAll(".link")
-      .data(root.links())
-      .enter()
-      .append("path")
-      .attr("class", "link")
-      .attr("d", d3.linkHorizontal()
-        .x(d => d.y)
-        .y(d => d.x)
-      );
-    nodes.attr("transform", d => `translate(${d.y},${d.x})`);
-
-    // Size the SVG to fit every box
     const minY = d3.min(root.descendants(), d => d.x - d.boxHeight / 2);
     const maxY = d3.max(root.descendants(), d => d.x + d.boxHeight / 2);
-    const maxX = d3.max(root.descendants(), d => d.y) + boxWidth / 2;
-    svg.attr("width", maxX + boxWidth / 2 + 2 * margin)
-      .attr("height", maxY - minY + 2 * margin);
-    canvas.attr("transform", `translate(${boxWidth / 2 + margin},${margin - minY})`);
-
-    // Start with the root in view
-    container.scrollTop = margin - minY + root.x - container.clientHeight / 2;
-  });
+    root.each(d => {
+      d.px = margin + d.y;
+      d.py = margin - minY + d.x - d.boxHeight / 2;
+    });
+    const centre = d => [d.px + boxWidth / 2, d.py + d.boxHeight / 2];
+    return {
+      width: d3.max(root.descendants(), d => d.px) + boxWidth + margin,
+      height: maxY - minY + 2 * margin,
+      // Start with the root in view
+      scrollTop: root.py + root.boxHeight / 2 - container.clientHeight / 2,
+      link: d3.link(d3.curveBumpX).source(d => centre(d.source)).target(d => centre(d.target))
+        .x(p => p[0]).y(p => p[1])
+    };
+  }
 </script>
 </body>
 </html>
