@@ -44,3 +44,6 @@ _site/
 *.css
 !petclinic.css
 /.run/PetClinicApplication (postgres) local.run.xml
+
+# Local environment variables (secrets)
+/.env
